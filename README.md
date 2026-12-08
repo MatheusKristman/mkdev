@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# MKDev
 
-## Getting Started
+Portfólio de Matheus Kristman — Next.js (App Router), Tailwind CSS v4 e shadcn/ui.
 
-First, run the development server:
+- **Design:** [`DESIGN.md`](./DESIGN.md) — tokens, componentes e regras visuais.
+- **Conteúdo:** [`CONTEUDO.md`](./CONTEUDO.md) — todos os textos do site.
+
+## Desenvolvimento
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tokens no Tailwind
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| DESIGN.md               | Classe                                         |
+| ----------------------- | ---------------------------------------------- |
+| Cores                   | `bg-bg`, `bg-surface`, `bg-surface-2`, `border-border`, `border-border-strong`, `text-text`, `text-text-2`, `text-text-3`, `text-accent`, `text-on-light` |
+| Escala tipográfica      | `text-display`, `text-h2`, `text-h3`, `text-body-lg`, `text-body`, `text-small`, `text-caption` |
+| Fontes                  | `font-sans` (Geist), `font-serif` / `emphasis` (Instrument Serif itálico) |
+| Raio                    | `rounded-sm` (8px), `rounded-md` (16px), `rounded-pill` |
+| Layout                  | `container-page` (1200px + padding lateral), `section-y` (80/128px) |
+| Movimento               | `transition` usa 200ms + `ease-brand` por padrão |
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+> `--accent` é o azul do DESIGN.md. Ao adicionar componentes do shadcn, troque
+> hovers `bg-accent` por `bg-surface-2`.

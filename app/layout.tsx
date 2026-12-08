@@ -1,45 +1,36 @@
-import type { Metadata } from "next";
-import { Red_Hat_Display } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import type { Metadata } from "next"
+import { Geist, Instrument_Serif } from "next/font/google"
+import "./globals.css"
 
-import { cn } from "@/lib/utils";
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  display: "swap",
+})
 
-import "./globals.css";
-import { Toaster } from "react-hot-toast";
-import { Suspense } from "react";
-import { FacebookPixel } from "./components/facebook-pixel";
-
-const redHatDisplay = Red_Hat_Display({ subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
-  title: "MKDev",
-  description: "Agencia de desenvolvimento",
-  verification: {
-    other: {
-      "facebook-domain-verification":
-        process.env.FACEBOOK_DOMAIN_VERIFICATION_ID!,
-    },
-  },
-};
+  title: "Matheus Kristman — Desenvolvedor fullstack | Sites, sistemas e SaaS",
+  description:
+    "Desenvolvo sites institucionais, landing pages, sistemas web e SaaS sob medida, do design ao deploy. Vamos tirar seu projeto do papel?",
+  robots: { index: true, follow: true },
+}
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR">
-      <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
-      <body
-        className={cn(
-          redHatDisplay.className,
-          "bg-gray-primary scrollbar scrollbar-thumb-slate-700 scrollbar-thumb-rounded-lg scrollbar-w-2",
-        )}
-      >
-        <Toaster position="top-center" />
-        {children}
-        <FacebookPixel />
-      </body>
+    <html
+      lang="pt-BR"
+      className={`dark ${geist.variable} ${instrumentSerif.variable}`}
+    >
+      <body className="min-h-dvh">{children}</body>
     </html>
-  );
+  )
 }
