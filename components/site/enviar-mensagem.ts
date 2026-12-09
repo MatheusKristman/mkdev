@@ -23,18 +23,23 @@ const campos = [
   "servico",
   "sobre",
   "consentimento",
+  "site",
 ] as const satisfies readonly (keyof CamposDoFormulario)[]
 
 /**
  * Server Action do formulário de contato (via `useActionState`): valida a
  * Mensagem, monta o e-mail e o envia pelo Resend. Os detalhes de uma falha
  * vão só para o log do servidor, nunca para o visitante.
+ *
+ * Se o honeypot veio preenchido, responde "enviado" sem chamar o Resend: o
+ * robô vê o mesmo resultado de um envio real e não percebe o bloqueio.
  */
 export async function enviarMensagem(
   _estadoAnterior: EstadoDoEnvio,
   formData: FormData
 ): Promise<EstadoDoEnvio> {
   const resultado = validarMensagem(lerCampos(formData))
+  if (resultado.tipo === "robo") return { tipo: "enviado" }
   if (resultado.tipo === "invalida") {
     return { tipo: "erros-de-validacao", erros: resultado.erros }
   }

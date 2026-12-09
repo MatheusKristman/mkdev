@@ -186,6 +186,7 @@ const valoresIniciais: ValoresDoFormulario = {
   servico: "",
   sobre: "",
   consentimento: false,
+  site: "",
 }
 
 /**
@@ -194,7 +195,9 @@ const valoresIniciais: ValoresDoFormulario = {
  */
 const resolverDaMensagem: Resolver<ValoresDoFormulario> = (valores) => {
   const resultado = validarMensagem(paraCampos(valores))
-  if (resultado.tipo === "valida") return { values: valores, errors: {} }
+  // O robô segue para o servidor como se estivesse tudo certo, e o servidor
+  // finge o envio: nada aqui denuncia que o honeypot foi notado.
+  if (resultado.tipo !== "invalida") return { values: valores, errors: {} }
   return { values: {}, errors: paraErrosDoFormulario(resultado.erros) }
 }
 
@@ -262,6 +265,9 @@ const estiloDoErro =
  *
  * O servidor valida de novo; se ele recusar algo (porque a validação daqui foi
  * contornada), os erros dele aparecem do mesmo jeito.
+ *
+ * O campo "site" é o honeypot: fica fora da tela, do Tab, dos leitores de tela
+ * e do autocomplete, então só um robô o preenche (veja `validarMensagem`).
  *
  * Depois de uma falha no envio, uma linha embaixo do botão repete a saída pelo
  * WhatsApp do toast. Ela é alcançável pelo teclado, e o toast não: o modal
@@ -400,6 +406,17 @@ function Formulario({
           )}
         />
       </Campo>
+
+      <div aria-hidden="true" className="sr-only">
+        <label htmlFor={idDoCampo("site")}>Site da empresa</label>
+        <input
+          {...register("site")}
+          id={idDoCampo("site")}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
 
       <Field
         orientation="horizontal"

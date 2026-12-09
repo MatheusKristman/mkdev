@@ -259,3 +259,20 @@ describe("validarMensagem — Serviço e consentimento", () => {
     })
   })
 })
+
+describe("validarMensagem — honeypot", () => {
+  it("honeypot preenchido devolve o caso de robô, mesmo com o resto válido", () => {
+    const resultado = validarMensagem({
+      ...camposValidos,
+      site: "https://spam.example",
+    })
+
+    expect(resultado).toEqual({ tipo: "robo" })
+  })
+
+  it("honeypot vazio não muda a validação", () => {
+    expect(validarMensagem({ ...camposValidos, site: "" })).toMatchObject({
+      tipo: "valida",
+    })
+  })
+})

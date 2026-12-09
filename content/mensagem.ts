@@ -34,6 +34,11 @@ export type CamposDoFormulario = {
   servico?: string
   sobre?: string
   consentimento?: string
+  /**
+   * O honeypot: um campo escondido do visitante que só robôs preenchem. O nome
+   * é plausível para que o robô o preencha como qualquer outro.
+   */
+  site?: string
 }
 
 export type CampoDoFormulario = keyof CamposDoFormulario
@@ -44,6 +49,8 @@ export type ErrosDaMensagem = Partial<Record<CampoDoFormulario, string>>
 export type ResultadoDaValidacao =
   | { tipo: "valida"; mensagem: Mensagem }
   | { tipo: "invalida"; erros: ErrosDaMensagem }
+  /** O honeypot veio preenchido: quem enviou é um robô. Não é um erro. */
+  | { tipo: "robo" }
 
 /**
  * Tamanhos aceitos, em caracteres, depois de aparar os espaços. No
@@ -60,11 +67,14 @@ export const limites = {
 
 /**
  * Confere os campos do formulário e devolve a Mensagem normalizada: espaços
- * aparados e WhatsApp só com dígitos.
+ * aparados e WhatsApp só com dígitos. Com o honeypot preenchido, devolve o
+ * caso de robô, qualquer que seja o resto.
  */
 export function validarMensagem(
   campos: CamposDoFormulario
 ): ResultadoDaValidacao {
+  if (aparar(campos.site)) return { tipo: "robo" }
+
   const nome = aparar(campos.nome)
   const email = aparar(campos.email)
   const opcao = opcaoDeServico(aparar(campos.servico))
