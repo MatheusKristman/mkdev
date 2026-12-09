@@ -1,12 +1,19 @@
 import Link from "next/link"
 
+import { CascaDoHeader } from "./casca-do-header"
 import { LogoComLink } from "./logo"
 import { MenuMobile } from "./menu-mobile"
 import { linkDeContato, linksDasSecoes } from "./navegacao"
 
+/**
+ * Header fixo no topo. No topo da página é transparente; fora dele fica mais
+ * baixo (py-7 → py-4) e ganha fundo, desfoque e a linha embaixo. A margem
+ * inferior cresce o mesmo que o padding diminui, então a altura no fluxo não
+ * muda e o conteúdo não pula. A linha é uma sombra para não somar 1px.
+ */
 export function Header() {
   return (
-    <header className="relative z-2 px-[clamp(20px,4vw,48px)] py-7">
+    <CascaDoHeader className="sticky top-0 z-40 px-[clamp(20px,4vw,48px)] py-7 transition-[padding,margin,background-color,box-shadow,backdrop-filter] duration-300 ease-out motion-reduce:transition-none data-rolado:mb-6 data-rolado:bg-noir/80 data-rolado:py-4 data-rolado:shadow-[inset_0_-1px_0_var(--linha)] data-rolado:backdrop-blur-md">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-5">
         <LogoComLink />
 
@@ -35,6 +42,6 @@ export function Header() {
 
         <MenuMobile />
       </div>
-    </header>
+    </CascaDoHeader>
   )
 }

@@ -55,6 +55,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      // Faz o Next desligar a rolagem suave nas trocas de página.
+      data-scroll-behavior="smooth"
       className={`dark ${interTight.variable} ${instrumentSerif.variable} ${geistMono.variable} antialiased`}
     >
       <body className="flex min-h-dvh flex-col">

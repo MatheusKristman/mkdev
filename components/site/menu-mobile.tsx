@@ -2,6 +2,8 @@
 
 import { MenuIcon } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useRef, useState, type MouseEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,8 +18,33 @@ import { linkDeContato, linksDasSecoes } from "./navegacao"
 
 /** Menu hambúrguer: substitui a navegação do header abaixo de 768px. */
 export function MenuMobile() {
+  const router = useRouter()
+  const [aberto, setAberto] = useState(false)
+  // Seção escolhida no menu, à espera de o Sheet terminar de fechar.
+  const destino = useRef<string | null>(null)
+
+  // Enquanto o Sheet está aberto a rolagem da página fica travada, e destravá-la
+  // ao fechar cancela uma rolagem já em andamento. Por isso o clique só fecha o
+  // menu e guarda o destino; a navegação acontece depois do fechamento.
+  function escolherSecao(evento: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) {
+      return
+    }
+    evento.preventDefault()
+    destino.current = href
+    setAberto(false)
+  }
+
+  function aoTerminarDeFechar() {
+    const href = destino.current
+    if (!href) return
+    destino.current = null
+    // Espera a trava de rolagem do Sheet sair antes de navegar.
+    setTimeout(() => router.push(href))
+  }
+
   return (
-    <Sheet>
+    <Sheet open={aberto} onOpenChange={setAberto}>
       <SheetTrigger asChild>
         <Button
           variant="ghost"
@@ -29,7 +56,10 @@ export function MenuMobile() {
         </Button>
       </SheetTrigger>
 
-      <SheetContent className="gap-0 border-linha bg-noir px-6 pt-20 pb-8">
+      <SheetContent
+        onCloseAutoFocus={aoTerminarDeFechar}
+        className="gap-0 border-linha bg-noir px-6 pt-20 pb-8"
+      >
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <nav aria-label="Principal" className="flex flex-1 flex-col">
           <ul className="flex flex-col">
@@ -38,6 +68,7 @@ export function MenuMobile() {
                 <SheetClose asChild>
                   <Link
                     href={link.href}
+                    onClick={(evento) => escolherSecao(evento, link.href)}
                     className="flex min-h-14 items-center text-xl font-normal text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
                   >
                     {link.rotulo}

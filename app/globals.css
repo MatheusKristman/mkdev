@@ -150,5 +150,15 @@
   html {
     @apply font-sans font-light;
     color-scheme: dark;
+    /*
+     * Altura do header compacto (~78px) mais uma folga: âncoras e o foco por
+     * Tab param abaixo do header fixo em vez de atrás dele.
+     */
+    scroll-padding-top: 96px;
     }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
