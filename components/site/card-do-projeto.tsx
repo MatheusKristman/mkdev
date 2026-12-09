@@ -115,8 +115,11 @@ function Capa({
       alt={capa.alt}
       sizes={sizes}
       placeholder="blur"
+      // Pelo `style`, e não por classe: o `next/image` lê o `objectFit` daqui
+      // para ajustar o placeholder borrado ao mesmo enquadramento da imagem.
+      style={{ objectFit: "contain" }}
       className={cn(
-        "block h-auto w-full min-w-0 border border-borda-print bg-grafite object-contain",
+        "block h-auto w-full min-w-0 border border-borda-print bg-grafite",
         className
       )}
     />

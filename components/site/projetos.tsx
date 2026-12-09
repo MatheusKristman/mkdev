@@ -1,7 +1,5 @@
-import type { ReactNode } from "react"
-
 import { organizarProjetos } from "@/content/organizar-projetos"
-import { projetos } from "@/content/projetos"
+import { type Projeto, projetos } from "@/content/projetos"
 import { cn } from "@/lib/utils"
 
 import { CabecalhoDaSecao } from "./cabecalho-da-secao"
@@ -29,23 +27,11 @@ export function Projetos() {
         />
 
         {exibicao.layout === "duas-colunas" ? (
-          <Grade className="gap-8">
-            {exibicao.projetos.map((projeto) => (
-              <li key={projeto.slug}>
-                <CardDoProjeto projeto={projeto} />
-              </li>
-            ))}
-          </Grade>
+          <Grade projetos={exibicao.projetos} className="gap-8" />
         ) : (
           <>
             <CardDoProjetoEmDestaque projeto={exibicao.destaque} />
-            <Grade className="gap-x-8 gap-y-14">
-              {exibicao.demais.map((projeto) => (
-                <li key={projeto.slug}>
-                  <CardDoProjeto projeto={projeto} />
-                </li>
-              ))}
-            </Grade>
+            <Grade projetos={exibicao.demais} className="gap-x-8 gap-y-14" />
           </>
         )}
       </div>
@@ -53,21 +39,29 @@ export function Projetos() {
   )
 }
 
+/**
+ * Grade de cards. Usa `auto-fill` para que um Projeto sozinho ocupe uma das
+ * 2 colunas em vez de se esticar pela largura toda.
+ */
 function Grade({
+  projetos,
   className,
-  children,
 }: {
+  projetos: readonly Projeto[]
   className: string
-  children: ReactNode
 }) {
   return (
     <ul
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(min(520px,100%),1fr))]",
+        "grid grid-cols-[repeat(auto-fill,minmax(min(520px,100%),1fr))]",
         className
       )}
     >
-      {children}
+      {projetos.map((projeto) => (
+        <li key={projeto.slug}>
+          <CardDoProjeto projeto={projeto} />
+        </li>
+      ))}
     </ul>
   )
 }

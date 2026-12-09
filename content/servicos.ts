@@ -46,5 +46,9 @@ export type ServicoId = Servico["id"]
 
 /** Nome de exibição de um Serviço a partir do id guardado no Projeto. */
 export function nomeDoServico(id: ServicoId): string {
-  return servicos.find((servico) => servico.id === id)?.nome ?? id
+  return nomesDosServicos[id]
 }
+
+const nomesDosServicos = Object.fromEntries(
+  servicos.map((servico) => [servico.id, servico.nome])
+) as Record<ServicoId, string>
