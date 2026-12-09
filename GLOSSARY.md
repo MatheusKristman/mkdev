@@ -1,0 +1,17 @@
+# MKDev
+
+Portfólio de Matheus Kristman: apresenta os serviços de desenvolvimento que ele oferece e os projetos que já entregou, para atrair novos clientes.
+
+## Linguagem
+
+**Serviço**:
+Um dos cinco tipos de trabalho oferecidos: Site institucional, Landing page, Sistema web, Integrações e automações, SaaS.
+_Evite_: Tipo, tipo de projeto, categoria
+
+**Projeto**:
+Um trabalho já entregue a um cliente e exibido no portfólio; cada **Projeto** pertence a exatamente um **Serviço**.
+_Evite_: Trabalho, case, job
+
+**Projeto em destaque**:
+O **Projeto** que ganha posição principal na seção de projetos, quando há três ou mais **Projetos**.
+_Evite_: Projeto principal, featured
