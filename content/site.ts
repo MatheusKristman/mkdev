@@ -90,6 +90,6 @@ export const site: ConfiguracaoDoSite = {
     atualizadoEm: "2026-12-08",
   },
   privacidade: {
-    atualizadoEm: "2026-12-08",
+    atualizadoEm: "2026-12-09",
   },
 }

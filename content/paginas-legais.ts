@@ -75,7 +75,7 @@ export const secoesDaPrivacidade: readonly SecaoLegal[] = [
   {
     titulo: "Quais dados eu coleto",
     texto:
-      "Coleto apenas os dados que você mesmo envia ao entrar em contato, como nome, e-mail, telefone e a mensagem sobre o seu projeto. O site também usa o Vercel Analytics, que coleta dados de navegação anônimos e não usa cookies de rastreamento.",
+      "Coleto apenas os dados que você mesmo envia ao entrar em contato, pelo WhatsApp, por e-mail ou pelo formulário de contato do site. No formulário, são o seu nome, o seu e-mail, o seu WhatsApp (só se você quiser informar), o serviço que você procura e a mensagem sobre o seu projeto. O site também usa o Vercel Analytics, que coleta dados de navegação anônimos e não usa cookies de rastreamento.",
   },
   {
     titulo: "Para que uso esses dados",
@@ -90,7 +90,7 @@ export const secoesDaPrivacidade: readonly SecaoLegal[] = [
   {
     titulo: "Compartilhamento",
     texto:
-      "Não vendo nem alugo seus dados. Eles podem passar por ferramentas usadas no dia a dia do trabalho, como WhatsApp, serviço de e-mail e hospedagem do site, apenas na medida necessária para o atendimento.",
+      "Não vendo nem alugo seus dados. Eles podem passar por ferramentas usadas no dia a dia do trabalho, como WhatsApp, serviço de e-mail e hospedagem do site, apenas na medida necessária para o atendimento. As mensagens do formulário de contato chegam até mim pelo Resend, um serviço de envio de e-mails com servidores fora do Brasil. Por isso, esses dados podem ser tratados em outro país, o que a LGPD chama de transferência internacional de dados.",
   },
   {
     titulo: "Cookies",
@@ -100,7 +100,7 @@ export const secoesDaPrivacidade: readonly SecaoLegal[] = [
   {
     titulo: "Por quanto tempo guardo",
     texto:
-      "Guardo seus dados enquanto houver conversa ou projeto em andamento, e depois pelo tempo exigido por lei, como para obrigações fiscais. Fora isso, eles são apagados.",
+      "Guardo seus dados enquanto houver conversa ou projeto em andamento, e depois pelo tempo exigido por lei, como para obrigações fiscais. Fora isso, eles são apagados. Os registros que ficam nas ferramentas citadas em Compartilhamento, como o Resend, seguem os prazos de cada uma.",
   },
   {
     titulo: "Seus direitos",
