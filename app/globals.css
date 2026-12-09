@@ -22,6 +22,7 @@
     --color-linha-etapa: var(--linha-etapa);
     --color-noir-faixa: var(--noir-faixa);
     --color-borda-print: var(--borda-print);
+    --color-noir-fundo: var(--noir-fundo);
     --color-luz: var(--luz);
     --color-feixe: var(--feixe);
     --color-feixe-suave: var(--feixe-suave);
@@ -91,6 +92,7 @@
     --linha-etapa: #262a31; /* traço no topo das etapas do processo */
     --noir-faixa: #0d0e11; /* fundo da seção Projetos, em faixa entre divisórias */
     --borda-print: #22252c; /* borda dos prints dos cards de Projeto */
+    --noir-fundo: #050607; /* fundo atrás do dialog do Projeto */
     --luz: #edeef0;
     --feixe: #5b8cff;
     --feixe-suave: #94b4ff;

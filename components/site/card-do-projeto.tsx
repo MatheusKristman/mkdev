@@ -5,6 +5,8 @@ import type { Projeto } from "@/content/projetos"
 import { nomeDoServico } from "@/content/servicos"
 import { cn } from "@/lib/utils"
 
+import { DialogDoProjeto } from "./dialog-do-projeto"
+
 /**
  * Card de um Projeto na grade: capa, nome, "Serviço · Ano" e a frase de
  * resultado. O card inteiro é clicável pelo botão no nome (que se estende
@@ -22,7 +24,7 @@ export function CardDoProjeto({ projeto }: { projeto: Projeto }) {
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="text-[22px] leading-[normal] font-normal tracking-[-0.02em]">
-            <BotaoDoProjeto nome={projeto.nome} />
+            <BotaoDoProjeto projeto={projeto} />
           </h3>
           <ServicoEAno projeto={projeto} />
         </div>
@@ -56,7 +58,7 @@ export function CardDoProjetoEmDestaque({ projeto }: { projeto: Projeto }) {
           Em destaque
         </p>
         <h3 className="text-[34px] leading-[1.1] font-light tracking-[-0.03em]">
-          <BotaoDoProjeto nome={projeto.nome} />
+          <BotaoDoProjeto projeto={projeto} />
         </h3>
         <ServicoEAno projeto={projeto} />
         <p className="text-base leading-[1.6] font-normal text-nevoa">
@@ -75,18 +77,20 @@ export function CardDoProjetoEmDestaque({ projeto }: { projeto: Projeto }) {
 }
 
 /**
- * Botão com o nome do Projeto. O `::after` cobre o card inteiro, então
- * clicar em qualquer ponto do card aciona o botão, e o foco de teclado
- * contorna o card todo.
+ * Botão com o nome do Projeto, que abre o dialog com os detalhes. O `::after`
+ * cobre o card inteiro, então clicar em qualquer ponto do card aciona o botão,
+ * e o foco de teclado contorna o card todo.
  */
-function BotaoDoProjeto({ nome }: { nome: string }) {
+function BotaoDoProjeto({ projeto }: { projeto: Projeto }) {
   return (
-    <button
-      type="button"
-      className="cursor-pointer text-left transition-colors group-hover:text-white after:absolute after:inset-0 after:rounded-sm focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-offset-8 focus-visible:after:ring-offset-noir-faixa motion-reduce:transition-none"
-    >
-      {nome}
-    </button>
+    <DialogDoProjeto projeto={projeto}>
+      <button
+        type="button"
+        className="cursor-pointer text-left transition-colors group-hover:text-white after:absolute after:inset-0 after:rounded-sm focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-offset-8 focus-visible:after:ring-offset-noir-faixa motion-reduce:transition-none"
+      >
+        {projeto.nome}
+      </button>
+    </DialogDoProjeto>
   )
 }
 
