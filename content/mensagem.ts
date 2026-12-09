@@ -47,12 +47,15 @@ export type ResultadoDaValidacao =
 
 /**
  * Tamanhos aceitos, em caracteres, depois de aparar os espaços. O formulário
- * usa os mesmos números nos atributos nativos.
+ * usa os mesmos números nos atributos nativos (menos no WhatsApp, em que a
+ * formatação digitada também conta).
  */
 export const limites = {
   nome: { maximo: 100 },
   email: { maximo: 254 },
   sobre: { minimo: 20, maximo: 5000 },
+  /** Em dígitos, depois de tirar a formatação. */
+  whatsapp: { minimo: 10, maximo: 13 },
 } as const
 
 /**
@@ -79,7 +82,11 @@ export function validarMensagem(
   } else if (!formatoDeEmail.test(email)) {
     erros.email = "Informe um e-mail válido, como voce@empresa.com.br."
   }
-  if (whatsapp && (whatsapp.length < 10 || whatsapp.length > 13)) {
+  if (
+    whatsapp &&
+    (whatsapp.length < limites.whatsapp.minimo ||
+      whatsapp.length > limites.whatsapp.maximo)
+  ) {
     erros.whatsapp = "Informe o WhatsApp com DDD, ou deixe em branco."
   }
   if (!opcao) erros.servico = "Escolha o serviço que você procura."

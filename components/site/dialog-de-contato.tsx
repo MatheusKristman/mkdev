@@ -38,16 +38,7 @@ type EstadoDoModal = EstadoDoEnvio & { tentativa: number }
 
 const estadoInicial: EstadoDoModal = { tipo: "inicial", tentativa: 0 }
 
-/** Os campos na ordem da tela, para achar o primeiro com erro. */
-const ordemDosCampos: readonly CampoDoFormulario[] = [
-  "nome",
-  "email",
-  "whatsapp",
-  "servico",
-  "sobre",
-  "consentimento",
-]
-
+const idDoFormulario = "contato-formulario"
 const idDoCampo = (campo: CampoDoFormulario) => `contato-${campo}`
 const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
 
@@ -61,12 +52,16 @@ const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
  *
  * Erros de validação aparecem embaixo de cada campo, sem toast; o foco vai
  * para o primeiro campo com erro e o que o visitante escreveu continua lá.
+ * Fechar o modal descarta esses erros e valores: ele reabre limpo.
  *
  * Abaixo de 768px, ocupa a tela inteira, rola por dentro e o botão de fechar
  * fica fixo no topo, como o dialog do Projeto.
  */
 export function DialogDeContato({ children }: { children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false)
+  // O estado da action vive enquanto a página vive. Ao fechar o modal, o
+  // estado do momento é descartado, para que erros antigos não voltem.
+  const [descartado, setDescartado] = useState<EstadoDoModal | null>(null)
   const [estado, acao, enviando] = useActionState(
     async (anterior: EstadoDoModal, formData: FormData) => {
       const resposta = await enviarMensagem(anterior, formData)
@@ -83,20 +78,27 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
     estadoInicial
   )
 
-  const comErros = estado.tipo === "erros-de-validacao"
+  const comErros =
+    estado.tipo === "erros-de-validacao" && estado !== descartado
   const erros = comErros ? estado.erros : {}
   const valores = comErros ? estado.valores : {}
 
-  // Depois de cada resposta com erros (não ao reabrir o modal, porque o
-  // estado não muda), o foco vai para o primeiro campo com erro.
+  // Depois de cada resposta com erros, o foco vai para o primeiro campo com
+  // erro, na ordem da tela.
   useEffect(() => {
     if (estado.tipo !== "erros-de-validacao") return
-    const primeiro = ordemDosCampos.find((campo) => estado.erros[campo])
-    if (primeiro) document.getElementById(idDoCampo(primeiro))?.focus()
+    document
+      .querySelector<HTMLElement>(`#${idDoFormulario} [aria-invalid="true"]`)
+      ?.focus()
   }, [estado])
 
+  function mudarAberto(abrir: boolean) {
+    if (!abrir) setDescartado(estado)
+    setAberto(abrir)
+  }
+
   return (
-    <Dialog open={aberto} onOpenChange={setAberto}>
+    <Dialog open={aberto} onOpenChange={mudarAberto}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogPortal>
@@ -113,7 +115,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
             <div className="sticky top-5 z-10 -mb-7 flex h-0 justify-end md:static">
               <DialogClose
                 aria-label="Fechar"
-                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-noir-faixa/85 text-luz backdrop-blur-sm transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
+                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-noir-faixa/85 text-luz backdrop-blur-sm transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
               >
                 <XIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
               </DialogClose>
@@ -164,19 +166,28 @@ function Formulario({
   erros: ErrosDaMensagem
   valores: CamposDoFormulario
 }) {
-  /** `id`, `name`, valor inicial e os atributos de erro de cada campo. */
+  /** Liga o campo à sua mensagem de erro, quando há uma. */
+  const propsDeErro = (campo: CampoDoFormulario) => ({
+    "aria-invalid": erros[campo] ? true : undefined,
+    "aria-describedby": erros[campo] ? idDoErro(campo) : undefined,
+  })
+
+  /** `id`, `name`, valor inicial e os atributos de erro de um campo de texto. */
   const propsDoCampo = (
     campo: Exclude<CampoDoFormulario, "consentimento">
   ) => ({
     id: idDoCampo(campo),
     name: campo,
     defaultValue: valores[campo] ?? "",
-    "aria-invalid": erros[campo] ? true : undefined,
-    "aria-describedby": erros[campo] ? idDoErro(campo) : undefined,
+    ...propsDeErro(campo),
   })
 
   return (
-    <form action={acao} className="flex flex-col gap-5">
+    <form
+      id={idDoFormulario}
+      action={acao}
+      className="flex flex-col gap-5"
+    >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
         <Campo campo="nome" erro={erros.nome} rotulo="Nome">
           <input
@@ -267,10 +278,7 @@ function Formulario({
             name="consentimento"
             required
             defaultChecked={Boolean(valores.consentimento)}
-            aria-invalid={erros.consentimento ? true : undefined}
-            aria-describedby={
-              erros.consentimento ? idDoErro("consentimento") : undefined
-            }
+            {...propsDeErro("consentimento")}
             className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
           />
           <span>
