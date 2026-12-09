@@ -1,6 +1,5 @@
-import Link from "next/link"
-
 import { CascaDoHeader } from "./casca-do-header"
+import { LinkDaSecao } from "./link-da-secao"
 import { LogoComLink } from "./logo"
 import { MenuMobile } from "./menu-mobile"
 import { linkDeContato, linksDasSecoes } from "./navegacao"
@@ -22,13 +21,13 @@ export function Header() {
           className="hidden flex-wrap items-center gap-x-8 gap-y-2 text-[15px] leading-[normal] font-normal md:flex"
         >
           {linksDasSecoes.map((link) => (
-            <Link
+            <LinkDaSecao
               key={link.href}
               href={link.href}
               className="text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
             >
               {link.rotulo}
-            </Link>
+            </LinkDaSecao>
           ))}
           <a
             href={linkDeContato.href}

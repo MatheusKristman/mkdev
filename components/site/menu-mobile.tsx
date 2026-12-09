@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
+import { rolarSeJaEstiverNaSecao } from "./link-da-secao"
 import { linkDeContato, linksDasSecoes } from "./navegacao"
 
 /** Menu hambúrguer: substitui a navegação do header abaixo de 768px. */
@@ -39,8 +40,11 @@ export function MenuMobile() {
     const href = destino.current
     if (!href) return
     destino.current = null
-    // Espera a trava de rolagem do Sheet sair antes de navegar.
-    setTimeout(() => router.push(href))
+    // Espera a trava de rolagem do Sheet sair antes de navegar. Se a URL já
+    // está na seção, o Next não rolaria, então a rolagem é feita aqui.
+    setTimeout(() => {
+      if (!rolarSeJaEstiverNaSecao(href)) router.push(href)
+    })
   }
 
   return (

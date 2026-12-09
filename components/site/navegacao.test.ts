@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { site } from "@/content/site"
 import { montarLinkWhatsApp } from "@/content/whatsapp"
 
-import { linkDeContato } from "./navegacao"
+import { linkDeContato, secaoJaNaUrl } from "./navegacao"
 
 // A montagem do link já é coberta em content/whatsapp.test.ts. Aqui só
 // garantimos que o contato usa essa função com o número e a mensagem do site.
@@ -12,5 +12,26 @@ describe("linkDeContato", () => {
     expect(linkDeContato.href).toBe(
       montarLinkWhatsApp(site.whatsapp.numero, site.whatsapp.mensagem)
     )
+  })
+})
+
+describe("secaoJaNaUrl", () => {
+  it("devolve a seção quando a URL já está no hash do link", () => {
+    expect(secaoJaNaUrl("/#sobre", { pathname: "/", hash: "#sobre" })).toBe(
+      "sobre"
+    )
+  })
+
+  it("não devolve nada quando a URL está em outra seção ou sem hash", () => {
+    expect(secaoJaNaUrl("/#sobre", { pathname: "/", hash: "#projetos" })).toBe(
+      null
+    )
+    expect(secaoJaNaUrl("/#sobre", { pathname: "/", hash: "" })).toBe(null)
+  })
+
+  it("não devolve nada quando o hash é o mesmo, mas a página é outra", () => {
+    expect(
+      secaoJaNaUrl("/#sobre", { pathname: "/termos", hash: "#sobre" })
+    ).toBe(null)
   })
 })

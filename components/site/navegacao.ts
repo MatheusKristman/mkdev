@@ -21,3 +21,17 @@ export const linkDeContato = {
   href: montarLinkWhatsApp(site.whatsapp.numero, site.whatsapp.mensagem),
   rotulo: "Fale comigo",
 } as const
+
+/**
+ * Seção do link quando a URL já está nela (mesma página e mesmo hash). Nesse
+ * caso o Next não navega nem rola, então o clique precisa rolar por conta
+ * própria. Devolve `null` quando o Next cuida da navegação.
+ */
+export function secaoJaNaUrl(
+  href: string,
+  atual: { pathname: string; hash: string }
+): string | null {
+  const [pathname, hash] = href.split("#")
+  const mesmaUrl = atual.pathname === pathname && atual.hash === `#${hash}`
+  return mesmaUrl ? hash : null
+}
