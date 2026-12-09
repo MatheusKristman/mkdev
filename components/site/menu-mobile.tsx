@@ -1,7 +1,6 @@
 "use client"
 
 import { MenuIcon } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useRef, useState, type MouseEvent } from "react"
 
@@ -14,10 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-import {
-  cliqueComModificador,
-  rolarSeJaEstiverNaSecao,
-} from "./link-da-secao"
+import { LinkDaSecao, rolarSeJaEstiverNaSecao } from "./link-da-secao"
 import { linkDeContato, linksDasSecoes } from "./navegacao"
 
 /** Menu hambúrguer: substitui a navegação do header abaixo de 768px. */
@@ -31,7 +27,6 @@ export function MenuMobile() {
   // ao fechar cancela uma rolagem já em andamento. Por isso o clique só fecha o
   // menu e guarda o destino; a navegação acontece depois do fechamento.
   function escolherSecao(evento: MouseEvent<HTMLAnchorElement>, href: string) {
-    if (cliqueComModificador(evento)) return
     evento.preventDefault()
     destino.current = href
     setAberto(false)
@@ -70,13 +65,13 @@ export function MenuMobile() {
           <ul className="flex flex-col">
             {linksDasSecoes.map((link) => (
               <li key={link.href} className="border-b border-linha">
-                <Link
+                <LinkDaSecao
                   href={link.href}
-                  onClick={(evento) => escolherSecao(evento, link.href)}
+                  aoEscolher={(evento) => escolherSecao(evento, link.href)}
                   className="flex min-h-14 items-center text-xl font-normal text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
                 >
                   {link.rotulo}
-                </Link>
+                </LinkDaSecao>
               </li>
             ))}
           </ul>

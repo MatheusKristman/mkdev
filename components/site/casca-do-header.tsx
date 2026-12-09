@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore, type ReactNode } from "react"
 
+import { SecaoAtivaProvider } from "./secao-ativa"
+
 function assinarRolagem(aoMudar: () => void) {
   window.addEventListener("scroll", aoMudar, { passive: true })
   return () => window.removeEventListener("scroll", aoMudar)
@@ -14,7 +16,7 @@ const noServidor = () => false
 /**
  * O `<header>` fixo no topo, a única parte client do header: marca
  * `data-rolado` quando a página sai do topo, e o estilo dos dois estados fica
- * nas classes de quem usa.
+ * nas classes de quem usa. Também informa aos links qual seção está ativa.
  */
 export function CascaDoHeader({
   className,
@@ -27,7 +29,7 @@ export function CascaDoHeader({
 
   return (
     <header data-rolado={rolado ? "" : undefined} className={className}>
-      {children}
+      <SecaoAtivaProvider>{children}</SecaoAtivaProvider>
     </header>
   )
 }

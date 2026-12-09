@@ -36,3 +36,21 @@ export function secaoJaNaUrl(
   const mesmaUrl = atual.pathname === pathname && atual.hash === `#${hash}`
   return mesmaUrl ? hash : null
 }
+
+/** Id da seção para onde o link aponta ("/#sobre" → "sobre"). */
+export function idDaSecao(href: string): string {
+  return href.split("#")[1] ?? ""
+}
+
+/**
+ * Seção do menu que está ativa enquanto o visitante rola a página inicial, ou
+ * `null` se nenhuma. `cruzando` são os ids das seções que cruzam a linha de
+ * ativação, na ordem da página.
+ */
+export function escolherSecaoAtiva(
+  cruzando: readonly string[],
+  links: readonly { href: string }[]
+): string | null {
+  const comLink = new Set(links.map((link) => idDaSecao(link.href)))
+  return cruzando.find((id) => comLink.has(id)) ?? null
+}
