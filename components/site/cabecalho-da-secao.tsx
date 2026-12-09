@@ -1,5 +1,3 @@
-import type { ReactNode } from "react"
-
 /**
  * Cabeçalho padrão das seções da página inicial: rótulo numerado ("01 — Serviços"),
  * título com a palavra de ênfase e, opcionalmente, um texto de apoio à direita.
@@ -17,7 +15,8 @@ export function CabecalhoDaSecao({
   titulo: string
   /** Palavra de ênfase, em serifa itálica, depois do título. */
   enfase: string
-  apoio?: ReactNode
+  /** Texto de apoio, à direita do título. */
+  apoio?: string
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-6">
