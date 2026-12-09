@@ -4,6 +4,7 @@ import { Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google"
 
 import { Header } from "@/components/site/header"
 import { Rodape } from "@/components/site/rodape"
+import { Toaster } from "@/components/ui/sonner"
 import { site } from "@/content/site"
 
 import "./globals.css"
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Rodape />
+        <Toaster />
         {/* Analytics sem cookies: só dados de navegação anônimos. */}
         <Analytics />
       </body>

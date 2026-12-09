@@ -1,15 +1,19 @@
+import { Mail } from "lucide-react"
+
 import { site } from "@/content/site"
 import { montarLinkWhatsApp } from "@/content/whatsapp"
 import { cn } from "@/lib/utils"
 
 import { Brilho } from "./brilho"
+import { DialogDeContato } from "./dialog-de-contato"
 
 const estiloDoBotao =
   "inline-flex min-h-[52px] max-w-full items-center rounded-full px-7 text-base leading-[normal] transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
 
 /**
- * Seção "05 — Contato": WhatsApp com a mensagem pronta e e-mail. Sem formulário
- * e sem coleta de dados: os dois botões só abrem o app do visitante.
+ * Seção "05 — Contato": WhatsApp com a mensagem pronta ou e-mail. O botão de
+ * e-mail abre o modal com o formulário de contato, que envia a Mensagem ao
+ * Matheus pelo servidor. É o único lugar do site que abre esse modal.
  */
 export function Contato() {
   const linkDoWhatsApp = montarLinkWhatsApp(
@@ -55,15 +59,18 @@ export function Contato() {
           >
             Falar no WhatsApp
           </a>
-          <a
-            href={`mailto:${site.email}`}
-            className={cn(
-              estiloDoBotao,
-              "border border-input font-normal break-all text-luz hover:text-white"
-            )}
-          >
-            {site.email}
-          </a>
+          <DialogDeContato>
+            <button
+              type="button"
+              className={cn(
+                estiloDoBotao,
+                "cursor-pointer gap-2.5 border border-input font-normal text-luz hover:text-white"
+              )}
+            >
+              <Mail aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              Enviar um e-mail
+            </button>
+          </DialogDeContato>
         </div>
       </div>
     </section>

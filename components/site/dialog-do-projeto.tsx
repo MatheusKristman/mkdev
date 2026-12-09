@@ -134,7 +134,7 @@ export function DialogDoProjeto({
  * O fundo é o que rola, então arrastar a barra de rolagem dele conta como
  * clique fora do dialog. Esse clique não deve fechá-lo.
  */
-function ignorarBarraDeRolagem(
+export function ignorarBarraDeRolagem(
   evento: CustomEvent<{ originalEvent: PointerEvent }>
 ) {
   const alvo = evento.target
