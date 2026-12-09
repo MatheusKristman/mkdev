@@ -12,7 +12,12 @@ import { site } from "@/content/site"
 
 export type EstadoDoEnvio =
   | { tipo: "inicial" }
-  | { tipo: "erros-de-validacao"; erros: ErrosDaMensagem }
+  | {
+      tipo: "erros-de-validacao"
+      erros: ErrosDaMensagem
+      /** O que o visitante enviou, para o formulário voltar preenchido. */
+      valores: CamposDoFormulario
+    }
   | { tipo: "enviado" }
   | { tipo: "falha-no-envio" }
 
@@ -34,9 +39,10 @@ export async function enviarMensagem(
   _estadoAnterior: EstadoDoEnvio,
   formData: FormData
 ): Promise<EstadoDoEnvio> {
-  const resultado = validarMensagem(lerCampos(formData))
+  const valores = lerCampos(formData)
+  const resultado = validarMensagem(valores)
   if (resultado.tipo === "invalida") {
-    return { tipo: "erros-de-validacao", erros: resultado.erros }
+    return { tipo: "erros-de-validacao", erros: resultado.erros, valores }
   }
 
   const chave = process.env.RESEND_API_KEY

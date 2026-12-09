@@ -158,3 +158,104 @@ describe("validarMensagem", () => {
     })
   })
 })
+
+describe("validarMensagem — WhatsApp", () => {
+  it.each([
+    { whatsapp: "(11) 1234-567", caso: "9 dígitos" },
+    { whatsapp: "+55 (11) 91234-56789", caso: "14 dígitos" },
+  ])("com $caso dá erro", ({ whatsapp }) => {
+    expect(validarMensagem({ ...camposValidos, whatsapp })).toMatchObject({
+      tipo: "invalida",
+      erros: { whatsapp: expect.any(String) },
+    })
+  })
+
+  it.each([
+    { whatsapp: "(11) 1234-5678", digitos: "1112345678" },
+    { whatsapp: "+55 (11) 91234-5678", digitos: "5511912345678" },
+  ])("com formatação válida ($whatsapp) é aceito só com dígitos", ({ whatsapp, digitos }) => {
+    expect(validarMensagem({ ...camposValidos, whatsapp })).toMatchObject({
+      tipo: "valida",
+      mensagem: { whatsapp: digitos },
+    })
+  })
+})
+
+describe("validarMensagem — e-mail", () => {
+  it.each([
+    { email: "ana.empresa.com.br", caso: "sem @" },
+    { email: "ana@", caso: "sem domínio" },
+    { email: "ana@empresa", caso: "domínio sem ponto" },
+    { email: "@empresa.com.br", caso: "sem nada antes do @" },
+    { email: "ana souza@empresa.com.br", caso: "com espaço no meio" },
+  ])("$caso dá erro", ({ email }) => {
+    expect(validarMensagem({ ...camposValidos, email })).toMatchObject({
+      tipo: "invalida",
+      erros: { email: expect.any(String) },
+    })
+  })
+})
+
+/** Um e-mail com exatamente `tamanho` caracteres. */
+function emailCom(tamanho: number): string {
+  const dominio = "@empresa.com.br"
+  return "a".repeat(tamanho - dominio.length) + dominio
+}
+
+describe("validarMensagem — limites de tamanho", () => {
+  it.each([
+    { campo: "nome", valor: "a".repeat(100) },
+    { campo: "email", valor: emailCom(254) },
+    { campo: "sobre", valor: "a".repeat(20) },
+    { campo: "sobre", valor: "a".repeat(5000) },
+  ])("$campo com $valor.length caracteres é aceito", ({ campo, valor }) => {
+    expect(validarMensagem({ ...camposValidos, [campo]: valor }).tipo).toBe(
+      "valida"
+    )
+  })
+
+  it.each([
+    { campo: "nome", valor: "a".repeat(101) },
+    { campo: "email", valor: emailCom(255) },
+    { campo: "sobre", valor: "a".repeat(19) },
+    { campo: "sobre", valor: "a".repeat(5001) },
+  ])("$campo com $valor.length caracteres dá erro", ({ campo, valor }) => {
+    expect(validarMensagem({ ...camposValidos, [campo]: valor })).toMatchObject({
+      tipo: "invalida",
+      erros: { [campo]: expect.any(String) },
+    })
+  })
+
+  it("o limite vale depois de aparar os espaços", () => {
+    const sobre = `  ${"a".repeat(20)}  `
+
+    expect(validarMensagem({ ...camposValidos, sobre }).tipo).toBe("valida")
+  })
+})
+
+describe("validarMensagem — Serviço e consentimento", () => {
+  it("o Serviço vazio (o placeholder) dá erro", () => {
+    expect(validarMensagem({ ...camposValidos, servico: "" })).toMatchObject({
+      tipo: "invalida",
+      erros: { servico: expect.any(String) },
+    })
+  })
+
+  it("sem consentimento dá erro", () => {
+    const semConsentimento = { ...camposValidos, consentimento: undefined }
+
+    expect(validarMensagem(semConsentimento)).toMatchObject({
+      tipo: "invalida",
+      erros: { consentimento: expect.any(String) },
+    })
+  })
+
+  it("com outros campos válidos, o erro aparece só no campo problemático", () => {
+    const resultado = validarMensagem({ ...camposValidos, whatsapp: "123" })
+
+    expect(resultado).toEqual({
+      tipo: "invalida",
+      erros: { whatsapp: expect.any(String) },
+    })
+  })
+})

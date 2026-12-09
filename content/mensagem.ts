@@ -46,6 +46,16 @@ export type ResultadoDaValidacao =
   | { tipo: "invalida"; erros: ErrosDaMensagem }
 
 /**
+ * Tamanhos aceitos, em caracteres, depois de aparar os espaços. O formulário
+ * usa os mesmos números nos atributos nativos.
+ */
+export const limites = {
+  nome: { maximo: 100 },
+  email: { maximo: 254 },
+  sobre: { minimo: 20, maximo: 5000 },
+} as const
+
+/**
  * Confere os campos do formulário e devolve a Mensagem normalizada: espaços
  * aparados e WhatsApp só com dígitos.
  */
@@ -56,12 +66,29 @@ export function validarMensagem(
   const email = aparar(campos.email)
   const opcao = opcaoDeServico(aparar(campos.servico))
   const sobre = aparar(campos.sobre)
+  const whatsapp = aparar(campos.whatsapp).replace(/\D/g, "")
 
   const erros: ErrosDaMensagem = {}
   if (!nome) erros.nome = "Informe seu nome."
+  else if (nome.length > limites.nome.maximo) {
+    erros.nome = `Use até ${limites.nome.maximo} caracteres.`
+  }
   if (!email) erros.email = "Informe seu e-mail."
+  else if (email.length > limites.email.maximo) {
+    erros.email = `Use até ${limites.email.maximo} caracteres.`
+  } else if (!formatoDeEmail.test(email)) {
+    erros.email = "Informe um e-mail válido, como voce@empresa.com.br."
+  }
+  if (whatsapp && (whatsapp.length < 10 || whatsapp.length > 13)) {
+    erros.whatsapp = "Informe o WhatsApp com DDD, ou deixe em branco."
+  }
   if (!opcao) erros.servico = "Escolha o serviço que você procura."
   if (!sobre) erros.sobre = "Conte um pouco sobre o projeto."
+  else if (sobre.length < limites.sobre.minimo) {
+    erros.sobre = `Conte um pouco mais: use pelo menos ${limites.sobre.minimo} caracteres.`
+  } else if (sobre.length > limites.sobre.maximo) {
+    erros.sobre = `Use até ${limites.sobre.maximo} caracteres.`
+  }
   if (!campos.consentimento) {
     erros.consentimento = "É preciso concordar para enviar."
   }
@@ -76,12 +103,15 @@ export function validarMensagem(
     mensagem: {
       nome,
       email,
-      whatsapp: aparar(campos.whatsapp).replace(/\D/g, ""),
+      whatsapp,
       servico: opcao.valor,
       sobre,
     },
   }
 }
+
+/** Formato básico: algo@algo.algo, sem espaços. */
+const formatoDeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function opcaoDeServico(valor: string) {
   return opcoesDeServico.find((opcao) => opcao.valor === valor)

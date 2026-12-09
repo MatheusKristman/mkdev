@@ -2,7 +2,7 @@
 
 import { ArrowRight, Loader2, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import {
@@ -14,14 +14,42 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { opcoesDeServico } from "@/content/mensagem"
+import {
+  limites,
+  opcoesDeServico,
+  type CampoDoFormulario,
+  type CamposDoFormulario,
+  type ErrosDaMensagem,
+} from "@/content/mensagem"
 import { cn } from "@/lib/utils"
 
 import { ignorarBarraDeRolagem } from "./dialog-do-projeto"
 import { enviarMensagem, type EstadoDoEnvio } from "./enviar-mensagem"
 import { estiloDoCtaPrincipal } from "./estilo-do-cta"
 
-const estadoInicial: EstadoDoEnvio = { tipo: "inicial" }
+/**
+ * O estado do envio mais o número de respostas com erros de validação. Esse
+ * número é a `key` do formulário: o React limpa o formulário depois de cada
+ * envio, e só remontando com os valores enviados como `defaultValue` (o
+ * `select` inclusive) eles voltam. Fica no mesmo estado da action para chegar
+ * junto com os valores.
+ */
+type EstadoDoModal = EstadoDoEnvio & { tentativa: number }
+
+const estadoInicial: EstadoDoModal = { tipo: "inicial", tentativa: 0 }
+
+/** Os campos na ordem da tela, para achar o primeiro com erro. */
+const ordemDosCampos: readonly CampoDoFormulario[] = [
+  "nome",
+  "email",
+  "whatsapp",
+  "servico",
+  "sobre",
+  "consentimento",
+]
+
+const idDoCampo = (campo: CampoDoFormulario) => `contato-${campo}`
+const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
 
 /**
  * Modal com o formulário de contato, aberto pelo elemento em `children` (o
@@ -31,22 +59,41 @@ const estadoInicial: EstadoDoEnvio = { tipo: "inicial" }
  * o cancela, e o toast do resultado aparece mesmo assim. No sucesso, o modal
  * fecha; como o conteúdo sai da tela ao fechar, o formulário reabre limpo.
  *
+ * Erros de validação aparecem embaixo de cada campo, sem toast; o foco vai
+ * para o primeiro campo com erro e o que o visitante escreveu continua lá.
+ *
  * Abaixo de 768px, ocupa a tela inteira, rola por dentro e o botão de fechar
  * fica fixo no topo, como o dialog do Projeto.
  */
 export function DialogDeContato({ children }: { children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false)
-  const [, acao, enviando] = useActionState(
-    async (anterior: EstadoDoEnvio, formData: FormData) => {
-      const estado = await enviarMensagem(anterior, formData)
-      if (estado.tipo === "enviado") {
+  const [estado, acao, enviando] = useActionState(
+    async (anterior: EstadoDoModal, formData: FormData) => {
+      const resposta = await enviarMensagem(anterior, formData)
+      if (resposta.tipo === "enviado") {
         setAberto(false)
         toast.success("Mensagem enviada! Vou responder no seu e-mail.")
       }
-      return estado
+      const comErros = resposta.tipo === "erros-de-validacao"
+      return {
+        ...resposta,
+        tentativa: anterior.tentativa + (comErros ? 1 : 0),
+      }
     },
     estadoInicial
   )
+
+  const comErros = estado.tipo === "erros-de-validacao"
+  const erros = comErros ? estado.erros : {}
+  const valores = comErros ? estado.valores : {}
+
+  // Depois de cada resposta com erros (não ao reabrir o modal, porque o
+  // estado não muda), o foco vai para o primeiro campo com erro.
+  useEffect(() => {
+    if (estado.tipo !== "erros-de-validacao") return
+    const primeiro = ordemDosCampos.find((campo) => estado.erros[campo])
+    if (primeiro) document.getElementById(idDoCampo(primeiro))?.focus()
+  }, [estado])
 
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
@@ -66,7 +113,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
             <div className="sticky top-5 z-10 -mb-7 flex h-0 justify-end md:static">
               <DialogClose
                 aria-label="Fechar"
-                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-noir-faixa/85 text-luz backdrop-blur-sm transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-noir-faixa/85 text-luz backdrop-blur-sm transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
               >
                 <XIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
               </DialogClose>
@@ -85,7 +132,13 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
               </DialogDescription>
             </div>
 
-            <Formulario acao={acao} enviando={enviando} />
+            <Formulario
+              key={estado.tentativa}
+              acao={acao}
+              enviando={enviando}
+              erros={erros}
+              valores={valores}
+            />
           </DialogPrimitive.Content>
         </DialogOverlay>
       </DialogPortal>
@@ -94,37 +147,54 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
 }
 
 const estiloDoCampo =
-  "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none motion-reduce:transition-none"
+  "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
 
 const estiloDoRotulo = "text-[13px] font-medium text-nevoa-clara"
+
+const estiloDoErro = "text-[13px] leading-normal font-normal text-destructive"
 
 function Formulario({
   acao,
   enviando,
+  erros,
+  valores,
 }: {
   acao: (formData: FormData) => void
   enviando: boolean
+  erros: ErrosDaMensagem
+  valores: CamposDoFormulario
 }) {
+  /** `id`, `name`, valor inicial e os atributos de erro de cada campo. */
+  const propsDoCampo = (
+    campo: Exclude<CampoDoFormulario, "consentimento">
+  ) => ({
+    id: idDoCampo(campo),
+    name: campo,
+    defaultValue: valores[campo] ?? "",
+    "aria-invalid": erros[campo] ? true : undefined,
+    "aria-describedby": erros[campo] ? idDoErro(campo) : undefined,
+  })
+
   return (
     <form action={acao} className="flex flex-col gap-5">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
-        <Campo id="contato-nome" rotulo="Nome">
+        <Campo campo="nome" erro={erros.nome} rotulo="Nome">
           <input
-            id="contato-nome"
-            name="nome"
+            {...propsDoCampo("nome")}
             type="text"
             required
+            maxLength={limites.nome.maximo}
             autoComplete="name"
             placeholder="Como posso te chamar?"
             className={estiloDoCampo}
           />
         </Campo>
-        <Campo id="contato-email" rotulo="E-mail">
+        <Campo campo="email" erro={erros.email} rotulo="E-mail">
           <input
-            id="contato-email"
-            name="email"
+            {...propsDoCampo("email")}
             type="email"
             required
+            maxLength={limites.email.maximo}
             autoComplete="email"
             inputMode="email"
             placeholder="voce@empresa.com.br"
@@ -132,7 +202,8 @@ function Formulario({
           />
         </Campo>
         <Campo
-          id="contato-whatsapp"
+          campo="whatsapp"
+          erro={erros.whatsapp}
           rotulo={
             <>
               WhatsApp{" "}
@@ -141,8 +212,7 @@ function Formulario({
           }
         >
           <input
-            id="contato-whatsapp"
-            name="whatsapp"
+            {...propsDoCampo("whatsapp")}
             type="tel"
             autoComplete="tel"
             inputMode="tel"
@@ -150,14 +220,16 @@ function Formulario({
             className={estiloDoCampo}
           />
         </Campo>
-        <Campo id="contato-servico" rotulo="Qual serviço você procura?">
+        <Campo
+          campo="servico"
+          erro={erros.servico}
+          rotulo="Qual serviço você procura?"
+        >
           {/* Começa no placeholder, que não pode ser enviado: o `value` vazio
               não passa no `required`. */}
           <select
-            id="contato-servico"
-            name="servico"
+            {...propsDoCampo("servico")}
             required
-            defaultValue=""
             className={cn(estiloDoCampo, "cursor-pointer")}
           >
             <option value="" disabled>
@@ -172,11 +244,12 @@ function Formulario({
         </Campo>
       </div>
 
-      <Campo id="contato-sobre" rotulo="Sobre o projeto">
+      <Campo campo="sobre" erro={erros.sobre} rotulo="Sobre o projeto">
         <textarea
-          id="contato-sobre"
-          name="sobre"
+          {...propsDoCampo("sobre")}
           required
+          minLength={limites.sobre.minimo}
+          maxLength={limites.sobre.maximo}
           rows={5}
           placeholder="O que você precisa? Se tiver, conte também o prazo e o orçamento que imagina."
           className={cn(
@@ -186,27 +259,36 @@ function Formulario({
         />
       </Campo>
 
-      <label className="flex items-start gap-3 text-sm leading-normal font-normal text-nevoa">
-        <input
-          type="checkbox"
-          name="consentimento"
-          required
-          className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
-        />
-        <span>
-          Concordo com o uso dos meus dados para receber o retorno, conforme a{" "}
-          <a
-            href="/privacidade"
-            target="_blank"
-            rel="noopener"
-            className="text-luz underline underline-offset-3 hover:text-white"
-          >
-            Política de privacidade
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          .
-        </span>
-      </label>
+      <div className="flex flex-col gap-2">
+        <label className="flex items-start gap-3 text-sm leading-normal font-normal text-nevoa">
+          <input
+            id={idDoCampo("consentimento")}
+            type="checkbox"
+            name="consentimento"
+            required
+            defaultChecked={Boolean(valores.consentimento)}
+            aria-invalid={erros.consentimento ? true : undefined}
+            aria-describedby={
+              erros.consentimento ? idDoErro("consentimento") : undefined
+            }
+            className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
+          />
+          <span>
+            Concordo com o uso dos meus dados para receber o retorno, conforme a{" "}
+            <a
+              href="/privacidade"
+              target="_blank"
+              rel="noopener"
+              className="text-luz underline underline-offset-3 hover:text-white"
+            >
+              Política de privacidade
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+            .
+          </span>
+        </label>
+        <MensagemDeErro campo="consentimento" erro={erros.consentimento} />
+      </div>
 
       <div className="pt-1">
         <button
@@ -243,20 +325,38 @@ function Formulario({
 }
 
 function Campo({
-  id,
+  campo,
   rotulo,
+  erro,
   children,
 }: {
-  id: string
+  campo: CampoDoFormulario
   rotulo: React.ReactNode
+  erro: string | undefined
   children: React.ReactNode
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className={estiloDoRotulo}>
+      <label htmlFor={idDoCampo(campo)} className={estiloDoRotulo}>
         {rotulo}
       </label>
       {children}
+      <MensagemDeErro campo={campo} erro={erro} />
     </div>
+  )
+}
+
+function MensagemDeErro({
+  campo,
+  erro,
+}: {
+  campo: CampoDoFormulario
+  erro: string | undefined
+}) {
+  if (!erro) return null
+  return (
+    <p id={idDoErro(campo)} className={estiloDoErro}>
+      {erro}
+    </p>
   )
 }
