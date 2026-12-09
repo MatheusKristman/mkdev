@@ -9,6 +9,7 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetFooter,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
@@ -61,7 +62,7 @@ export function MenuMobile() {
         className="gap-0 border-linha bg-noir px-6 pt-20 pb-8"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
-        <nav aria-label="Principal" className="flex flex-1 flex-col">
+        <nav aria-label="Principal" className="min-h-0 flex-1 overflow-y-auto">
           <ul className="flex flex-col">
             {linksDasSecoes.map((link) => (
               <li key={link.href} className="border-b border-linha">
@@ -75,17 +76,20 @@ export function MenuMobile() {
               </li>
             ))}
           </ul>
+        </nav>
+        {/* Fora do <nav>: o contato fica fixo no pé do menu, separado das seções. */}
+        <SheetFooter className="p-0 pt-6">
           <SheetClose asChild>
             <a
               href={linkDeContato.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 inline-flex min-h-13 items-center justify-center rounded-full border border-input px-7 text-base font-normal text-luz transition-colors hover:text-white motion-reduce:transition-none"
+              className="inline-flex min-h-13 items-center justify-center rounded-full border border-input px-7 text-base font-normal text-luz transition-colors hover:text-white motion-reduce:transition-none"
             >
               {linkDeContato.rotulo}
             </a>
           </SheetClose>
-        </nav>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )
