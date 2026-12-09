@@ -41,8 +41,45 @@ import { cn } from "@/lib/utils"
 import { ignorarBarraDeRolagem } from "./dialog-do-projeto"
 import { enviarMensagem, type EstadoDoEnvio } from "./enviar-mensagem"
 import { estiloDoCtaPrincipal } from "./estilo-do-cta"
+import { linkDeContato } from "./navegacao"
 
 const estadoInicial: EstadoDoEnvio = { tipo: "inicial" }
+
+/** Um só toast de falha: tentar de novo e falhar substitui o anterior. */
+const idDoToastDeFalha = "contato-falha-no-envio"
+
+/**
+ * Avisa que o envio falhou e oferece o WhatsApp, com a mensagem pronta, numa
+ * nova aba. O modal continua aberto com tudo preenchido para tentar de novo.
+ * O toast fica mais tempo na tela que o padrão, porque traz uma ação.
+ */
+function avisarFalhaNoEnvio() {
+  toast.error("Não consegui enviar sua mensagem agora.", {
+    id: idDoToastDeFalha,
+    duration: 10_000,
+    action: {
+      label: "Falar no WhatsApp",
+      onClick: () =>
+        window.open(linkDeContato.href, "_blank", "noopener,noreferrer"),
+    },
+  })
+}
+
+/**
+ * Os toasts ficam fora do modal: clicar neles (na ação "Falar no WhatsApp",
+ * por exemplo) não deve fechar o modal nem apagar o que foi escrito.
+ */
+function ignorarToasts(evento: {
+  target: EventTarget | null
+  preventDefault(): void
+}) {
+  if (
+    evento.target instanceof Element &&
+    evento.target.closest("[data-sonner-toaster]")
+  ) {
+    evento.preventDefault()
+  }
+}
 
 const idDoCampo = (campo: CampoDoFormulario) => `contato-${campo}`
 const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
@@ -53,7 +90,9 @@ const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
  *
  * O envio fica fora do conteúdo do modal: fechar o modal no meio do envio não
  * o cancela, e o toast do resultado aparece mesmo assim. No sucesso, o modal
- * fecha; como o conteúdo sai da tela ao fechar, o formulário reabre limpo.
+ * fecha; como o conteúdo sai da tela ao fechar, o formulário reabre limpo. Na
+ * falha no envio, o modal continua aberto com os valores preenchidos, e o
+ * toast de erro oferece o WhatsApp.
  *
  * Abaixo de 768px, ocupa a tela inteira, rola por dentro e o botão de fechar
  * fica fixo no topo, como o dialog do Projeto.
@@ -69,7 +108,10 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
       const resposta = await enviarMensagem(anterior, formData)
       if (resposta.tipo === "enviado") {
         setAberto(false)
+        toast.dismiss(idDoToastDeFalha)
         toast.success("Mensagem enviada! Vou responder no seu e-mail.")
+      } else if (resposta.tipo === "falha-no-envio") {
+        avisarFalhaNoEnvio()
       }
       return resposta
     },
@@ -100,6 +142,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
         <DialogOverlay className="overflow-y-auto bg-noir-fundo bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--feixe-brilho)_60%,transparent),transparent_60%)] duration-200 supports-backdrop-filter:backdrop-blur-none md:px-[clamp(16px,3vw,48px)] md:py-12">
           <DialogPrimitive.Content
             onPointerDownOutside={ignorarBarraDeRolagem}
+            onInteractOutside={ignorarToasts}
             className="relative mx-auto flex min-h-full w-full max-w-[680px] flex-col gap-7 bg-noir-faixa p-5 text-luz shadow-[0_40px_120px_rgb(0_0_0/0.7)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 motion-reduce:animate-none md:min-h-0 md:rounded-2xl md:border md:border-linha-etapa md:p-[clamp(24px,3vw,40px)]">
             {/*
              * Sem altura e antes do cabeçalho, o botão de fechar se sobrepõe

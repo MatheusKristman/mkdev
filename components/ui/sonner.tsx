@@ -14,6 +14,10 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
  * O site só tem o tema noir, então o Toaster fica sempre no tema escuro (sem
  * `next-themes`). Os toasts aparecem embaixo à direita e, abaixo de 768px,
  * embaixo ao centro.
+ *
+ * Os toasts ficam clicáveis mesmo com um modal aberto. O modal que mostra
+ * toasts precisa ignorar os cliques neles (como o `DialogDeContato`), senão o
+ * clique conta como "fora" e fecha o modal.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const mobile = useSyncExternalStore(assinarLargura, ehMobile, noServidor)
@@ -42,7 +46,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          // Um modal aberto põe `pointer-events: none` no body; sem isto, o
+          // toast herdaria isso e os botões dele não receberiam o clique.
+          toast: "cn-toast pointer-events-auto",
         },
       }}
       {...props}
