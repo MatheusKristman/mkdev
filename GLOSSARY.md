@@ -15,3 +15,7 @@ _Evite_: Trabalho, case, job
 **Projeto em destaque**:
 O **Projeto** que ganha posição principal na seção de projetos, quando há três ou mais **Projetos**.
 _Evite_: Projeto principal, featured
+
+**Mensagem**:
+O que o visitante envia pelo formulário de contato (nome, e-mail, WhatsApp opcional, **Serviço** procurado e o texto sobre o projeto), entregue por e-mail ao Matheus.
+_Evite_: Lead, pedido, contato (como nome para esse conteúdo)
