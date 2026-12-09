@@ -1,27 +1,6 @@
-import { CabecalhoDaSecao } from "./cabecalho-da-secao"
+import { etapas } from "@/content/processo"
 
-const etapas = [
-  {
-    titulo: "Conversa e diagnóstico",
-    descricao:
-      "Entendo o seu negócio, o público e o que o projeto precisa resolver.",
-  },
-  {
-    titulo: "Proposta e escopo",
-    descricao:
-      "Você recebe escopo, prazo e investimento por escrito, antes de qualquer linha de código.",
-  },
-  {
-    titulo: "Design e desenvolvimento",
-    descricao:
-      "Construo em etapas, com prévias para você acompanhar e ajustar no caminho.",
-  },
-  {
-    titulo: "Entrega e suporte",
-    descricao:
-      "Publicação, orientação de uso e acompanhamento após o lançamento.",
-  },
-]
+import { CabecalhoDaSecao } from "./cabecalho-da-secao"
 
 /** Seção "03 — Processo": as 4 etapas do trabalho, em lista ordenada. */
 export function Processo() {
