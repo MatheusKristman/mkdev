@@ -26,7 +26,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "MKDev",
+  title: { default: "MKDev", template: "%s · MKDev" },
   description: "Portfólio de Matheus Kristman",
 }
 
