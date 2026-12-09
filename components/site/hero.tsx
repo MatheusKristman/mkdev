@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { site } from "@/content/site"
 
+import { Brilho } from "./brilho"
 import { MockupDoHero } from "./mockup-do-hero"
 import { linkDeContato } from "./navegacao"
 
@@ -13,10 +14,7 @@ export function Hero() {
       aria-labelledby="hero-titulo"
       className="relative overflow-x-clip px-[clamp(20px,4vw,48px)] pt-22 pb-24"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[-280px] left-1/2 h-[760px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,var(--feixe-brilho),transparent_72%)]"
-      />
+      <Brilho className="top-[-280px] h-[760px] w-[1100px]" />
 
       <div className="relative z-2 mx-auto flex max-w-[1200px] flex-col items-center gap-7 text-center">
         <p className="flex items-center gap-2.5 text-sm leading-[normal] font-normal text-nevoa-clara">
@@ -54,10 +52,7 @@ export function Hero() {
         </div>
       </div>
 
-      <MockupDoHero
-        dominio={site.hero.dominioDoMockup}
-        prints={site.hero.prints}
-      />
+      <MockupDoHero {...site.hero} />
 
       <div
         aria-hidden="true"

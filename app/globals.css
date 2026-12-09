@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    /* Abaixo de 760px as janelas laterais do mockup do hero somem. */
+    --breakpoint-janelas: 761px;
     --font-heading: var(--font-sans);
     --font-sans: var(--font-inter-tight), system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), Georgia, serif;
@@ -21,7 +23,6 @@
     --color-feixe-brilho: var(--feixe-brilho);
     --color-janela-barra: var(--janela-barra);
     --color-janela-divisoria: var(--janela-divisoria);
-    --color-janela-borda: var(--janela-borda);
     --color-janela-borda-destaque: var(--janela-borda-destaque);
     --color-janela-ponto: var(--janela-ponto);
     --color-janela-endereco: var(--janela-endereco);
@@ -88,7 +89,6 @@
     /* Janelas de navegador do mockup do hero */
     --janela-barra: #121419;
     --janela-divisoria: #22252c;
-    --janela-borda: #2a2e36;
     --janela-borda-destaque: #343944;
     --janela-ponto: #3a3f48;
     --janela-endereco: #1a1d23;
