@@ -25,6 +25,7 @@ import {
   opcoesDeServico,
   validarMensagem,
   type CampoDoFormulario,
+  type CamposDoFormulario,
   type ErrosDaMensagem,
 } from "@/content/mensagem"
 import { cn } from "@/lib/utils"
@@ -51,8 +52,9 @@ const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
  */
 export function DialogDeContato({ children }: { children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false)
-  // O estado da action vive enquanto a página vive. Ao fechar o modal, o
-  // estado do momento é descartado, para que erros antigos não voltem.
+  // O estado da action vive enquanto a página vive. Ao abrir o modal, o
+  // estado do momento é descartado: erros de antes, inclusive os de uma
+  // resposta que chegou com o modal fechado, não voltam.
   const [descartado, setDescartado] = useState<EstadoDoEnvio | null>(null)
   const [estado, acao, enviando] = useActionState(
     async (anterior: EstadoDoEnvio, formData: FormData) => {
@@ -71,14 +73,15 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
       ? estado.erros
       : undefined
 
-  function enviar(formData: FormData) {
+  function enviarAoServidor(formData: FormData) {
     startTransition(() => acao(formData))
   }
 
   function mudarAberto(abrir: boolean) {
-    if (!abrir) setDescartado(estado)
+    if (abrir) setDescartado(estado)
     setAberto(abrir)
   }
+
 
   return (
     <Dialog open={aberto} onOpenChange={mudarAberto}>
@@ -118,7 +121,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
             </div>
 
             <Formulario
-              enviar={enviar}
+              enviarAoServidor={enviarAoServidor}
               enviando={enviando}
               errosDoServidor={errosDoServidor}
             />
@@ -129,15 +132,13 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Os valores do formulário no react-hook-form. */
-type ValoresDoFormulario = {
-  nome: string
-  email: string
-  whatsapp: string
-  servico: string
-  sobre: string
-  consentimento: boolean
-}
+/**
+ * Os campos do formulário no react-hook-form: todos presentes, e o
+ * consentimento como a caixa marcada ou não.
+ */
+type ValoresDoFormulario = Required<
+  Omit<CamposDoFormulario, "consentimento">
+> & { consentimento: boolean }
 
 const valoresIniciais: ValoresDoFormulario = {
   nome: "",
@@ -153,10 +154,7 @@ const valoresIniciais: ValoresDoFormulario = {
  * (`validarMensagem`), para que os dois nunca discordem.
  */
 const resolverDaMensagem: Resolver<ValoresDoFormulario> = (valores) => {
-  const resultado = validarMensagem({
-    ...valores,
-    consentimento: valores.consentimento ? "on" : undefined,
-  })
+  const resultado = validarMensagem(paraCampos(valores))
   if (resultado.tipo === "valida") return { values: valores, errors: {} }
   return { values: {}, errors: paraErrosDoFormulario(resultado.erros) }
 }
@@ -174,12 +172,21 @@ function paraErrosDoFormulario(
   return errosDoFormulario
 }
 
-/** Os valores como a Server Action os lê: o consentimento vira "on". */
+/**
+ * Os valores como um `<form>` os enviaria: a caixa marcada vira "on" e a
+ * desmarcada fica de fora.
+ */
+function paraCampos(valores: ValoresDoFormulario): CamposDoFormulario {
+  return {
+    ...valores,
+    consentimento: valores.consentimento ? "on" : undefined,
+  }
+}
+
 function paraFormData(valores: ValoresDoFormulario): FormData {
   const formData = new FormData()
-  for (const [campo, valor] of Object.entries(valores)) {
-    if (valor === true) formData.set(campo, "on")
-    else if (typeof valor === "string") formData.set(campo, valor)
+  for (const [campo, valor] of Object.entries(paraCampos(valores))) {
+    if (valor !== undefined) formData.set(campo, valor)
   }
   return formData
 }
@@ -202,11 +209,11 @@ const estiloDoErro =
  * contornada), os erros dele aparecem do mesmo jeito.
  */
 function Formulario({
-  enviar,
+  enviarAoServidor,
   enviando,
   errosDoServidor,
 }: {
-  enviar: (formData: FormData) => void
+  enviarAoServidor: (formData: FormData) => void
   enviando: boolean
   errosDoServidor: ErrosDaMensagem | undefined
 }) {
@@ -214,7 +221,7 @@ function Formulario({
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ValoresDoFormulario>({
     defaultValues: valoresIniciais,
     resolver: resolverDaMensagem,
@@ -232,7 +239,9 @@ function Formulario({
     })
   }, [errosDoServidor, setError])
 
-  const aoEnviar = handleSubmit((valores) => enviar(paraFormData(valores)))
+  const aoEnviar = handleSubmit((valores) =>
+    enviarAoServidor(paraFormData(valores))
+  )
 
   const erro = (campo: CampoDoFormulario) => errors[campo]?.message
 
@@ -359,7 +368,7 @@ function Formulario({
       <div className="pt-1">
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || isSubmitting}
           className={cn(
             estiloDoCtaPrincipal,
             "cursor-pointer disabled:cursor-wait disabled:opacity-80"

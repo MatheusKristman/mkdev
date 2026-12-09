@@ -46,9 +46,9 @@ export type ResultadoDaValidacao =
   | { tipo: "invalida"; erros: ErrosDaMensagem }
 
 /**
- * Tamanhos aceitos, em caracteres, depois de aparar os espaços. O formulário
- * usa os mesmos números nos atributos nativos (menos no WhatsApp, em que a
- * formatação digitada também conta).
+ * Tamanhos aceitos, em caracteres, depois de aparar os espaços. No
+ * formulário, os máximos também viram `maxLength`, que só limita a digitação
+ * (menos no WhatsApp, em que a formatação digitada também conta).
  */
 export const limites = {
   nome: { maximo: 100 },
