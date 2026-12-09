@@ -16,7 +16,7 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
  * embaixo ao centro.
  *
  * Os toasts ficam clicáveis mesmo com um modal aberto. O modal que mostra
- * toasts precisa ignorar os cliques neles (como o `DialogDeContato`), senão o
+ * toasts precisa ignorar os cliques neles (com `ignorarToasts`), senão o
  * clique conta como "fora" e fecha o modal.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -72,4 +72,20 @@ function noServidor() {
   return false
 }
 
-export { Toaster }
+/**
+ * Para o `onInteractOutside` de um modal: clicar num toast (numa ação dele,
+ * por exemplo) não conta como clique fora e não fecha o modal.
+ */
+function ignorarToasts(evento: {
+  target: EventTarget | null
+  preventDefault(): void
+}) {
+  if (
+    evento.target instanceof Element &&
+    evento.target.closest("[data-sonner-toaster]")
+  ) {
+    evento.preventDefault()
+  }
+}
+
+export { ignorarToasts, Toaster }

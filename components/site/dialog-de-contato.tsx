@@ -27,6 +27,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { ignorarToasts } from "@/components/ui/sonner"
 import { Textarea } from "@/components/ui/textarea"
 import {
   limites,
@@ -63,22 +64,6 @@ function avisarFalhaNoEnvio() {
         window.open(linkDeContato.href, "_blank", "noopener,noreferrer"),
     },
   })
-}
-
-/**
- * Os toasts ficam fora do modal: clicar neles (na ação "Falar no WhatsApp",
- * por exemplo) não deve fechar o modal nem apagar o que foi escrito.
- */
-function ignorarToasts(evento: {
-  target: EventTarget | null
-  preventDefault(): void
-}) {
-  if (
-    evento.target instanceof Element &&
-    evento.target.closest("[data-sonner-toaster]")
-  ) {
-    evento.preventDefault()
-  }
 }
 
 const idDoCampo = (campo: CampoDoFormulario) => `contato-${campo}`
