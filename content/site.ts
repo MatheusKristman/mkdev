@@ -3,7 +3,6 @@ import type { StaticImageData } from "next/image"
 import heroDestaque from "./imagens/hero-destaque.png"
 import heroDireita from "./imagens/hero-direita.png"
 import heroEsquerda from "./imagens/hero-esquerda.png"
-import sobreFoto from "./imagens/sobre-foto.png"
 
 /**
  * Configuração do site: o único lugar com os dados pessoais e configuráveis.
@@ -48,9 +47,6 @@ export type ConfiguracaoDoSite = {
       direita: Imagem
     }
   }
-  sobre: {
-    foto: Imagem
-  }
   termos: {
     /** Como o pagamento é dividido, no meio de uma frase da seção de pagamento. */
     formaDePagamento: string
@@ -87,9 +83,6 @@ export const site: ConfiguracaoDoSite = {
       esquerda: { src: heroEsquerda, alt: "Tela de um projeto entregue" },
       direita: { src: heroDireita, alt: "Tela de outro projeto entregue" },
     },
-  },
-  sobre: {
-    foto: { src: sobreFoto, alt: "Foto de Matheus Kristman" },
   },
   termos: {
     formaDePagamento: "50% na aprovação e o restante na entrega",
