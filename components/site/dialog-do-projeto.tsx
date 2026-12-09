@@ -40,9 +40,10 @@ export function DialogDoProjeto({
 
       <DialogPortal>
         {/* O conteúdo fica dentro do fundo para que o fundo seja o que rola. */}
-        <DialogOverlay className="overflow-y-auto bg-noir-fundo/90 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--feixe-brilho)_60%,transparent),transparent_60%)] duration-200 md:px-[clamp(16px,3vw,48px)] md:py-12">
+        <DialogOverlay className="overflow-y-auto bg-noir-fundo bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--feixe-brilho)_60%,transparent),transparent_60%)] duration-200 supports-backdrop-filter:backdrop-blur-none md:px-[clamp(16px,3vw,48px)] md:py-12">
           <DialogPrimitive.Content
             aria-describedby={undefined}
+            onPointerDownOutside={ignorarBarraDeRolagem}
             className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-8 bg-noir-faixa p-5 text-luz shadow-[0_40px_120px_rgb(0_0_0/0.7)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 motion-reduce:animate-none md:min-h-0 md:rounded-2xl md:border md:border-linha-etapa md:p-[clamp(20px,3vw,36px)]"
           >
             {/*
@@ -68,12 +69,12 @@ export function DialogDoProjeto({
               </DialogTitle>
             </div>
 
-            <Galeria projeto={projeto} />
+            <Galeria fotos={projeto.fotos} />
 
             <div className="flex flex-wrap gap-x-14 gap-y-10 border-t border-grade pt-2">
               <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-7 pt-6">
-                <Texto titulo="Sobre o projeto" texto={projeto.sobre} />
-                <Texto
+                <BlocoDeTexto titulo="Sobre o projeto" texto={projeto.sobre} />
+                <BlocoDeTexto
                   titulo={
                     <>
                       Como foi{" "}
@@ -119,13 +120,28 @@ export function DialogDoProjeto({
 }
 
 /**
+ * O fundo é o que rola, então arrastar a barra de rolagem dele conta como
+ * clique fora do dialog. Esse clique não deve fechá-lo.
+ */
+function ignorarBarraDeRolagem(
+  evento: CustomEvent<{ originalEvent: PointerEvent }>
+) {
+  const alvo = evento.target
+  if (
+    alvo instanceof HTMLElement &&
+    evento.detail.originalEvent.clientX >= alvo.clientWidth
+  ) {
+    evento.preventDefault()
+  }
+}
+
+/**
  * Miniaturas e a foto aberta. A primeira foto começa aberta e clicar numa
  * miniatura a abre. Com uma foto só, não há miniaturas. Como o conteúdo do
  * dialog sai da tela ao fechar, ele sempre reabre na primeira foto.
  */
-function Galeria({ projeto }: { projeto: Projeto }) {
+function Galeria({ fotos }: { fotos: Projeto["fotos"] }) {
   const [indiceAberto, setIndiceAberto] = useState(0)
-  const { fotos } = projeto
   const fotoAberta = fotos[indiceAberto]
 
   return (
@@ -178,7 +194,13 @@ function Galeria({ projeto }: { projeto: Projeto }) {
   )
 }
 
-function Texto({ titulo, texto }: { titulo: React.ReactNode; texto: string }) {
+function BlocoDeTexto({
+  titulo,
+  texto,
+}: {
+  titulo: React.ReactNode
+  texto: string
+}) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-xl leading-[normal] font-normal">{titulo}</h3>
