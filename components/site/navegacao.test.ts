@@ -63,6 +63,9 @@ describe("escolherSecaoAtiva", () => {
     expect(escolherSecaoAtiva(["processo", "sobre"], linksDasSecoes)).toBe(
       "processo"
     )
+    expect(escolherSecaoAtiva(["sobre", "processo"], linksDasSecoes)).toBe(
+      "processo"
+    )
   })
 
   it("ignora seções que não têm link no menu", () => {

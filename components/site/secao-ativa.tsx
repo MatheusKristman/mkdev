@@ -37,28 +37,22 @@ export function SecaoAtivaProvider({ children }: { children: ReactNode }) {
     const secoes = linksDasSecoes
       .map((link) => document.getElementById(idDaSecao(link.href)))
       .filter((secao) => secao !== null)
-      .sort((a, b) =>
-        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-      )
-    const cruzando = new Set<Element>()
+    const cruzando = new Set<string>()
 
-    const observer = new IntersectionObserver(
+    const observador = new IntersectionObserver(
       (entradas) => {
         for (const entrada of entradas) {
-          if (entrada.isIntersecting) cruzando.add(entrada.target)
-          else cruzando.delete(entrada.target)
+          if (entrada.isIntersecting) cruzando.add(entrada.target.id)
+          else cruzando.delete(entrada.target.id)
         }
-        const ids = secoes
-          .filter((secao) => cruzando.has(secao))
-          .map((secao) => secao.id)
-        setSecaoAtiva(escolherSecaoAtiva(ids, linksDasSecoes))
+        setSecaoAtiva(escolherSecaoAtiva([...cruzando], linksDasSecoes))
       },
       { rootMargin: linhaDeAtivacao }
     )
-    for (const secao of secoes) observer.observe(secao)
+    for (const secao of secoes) observador.observe(secao)
 
     return () => {
-      observer.disconnect()
+      observador.disconnect()
       setSecaoAtiva(null)
     }
   }, [naInicial])

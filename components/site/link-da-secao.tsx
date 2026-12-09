@@ -44,13 +44,13 @@ export function LinkDaSecao({
   ...props
 }: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & {
   href: string
-  aoEscolher?: (evento: MouseEvent<HTMLAnchorElement>) => void
+  aoEscolher?: (evento: MouseEvent<HTMLAnchorElement>, href: string) => void
 }) {
   const ativo = useSecaoAtiva() === idDaSecao(href)
 
   function aoClicar(evento: MouseEvent<HTMLAnchorElement>) {
     if (cliqueComModificador(evento)) return
-    if (aoEscolher) aoEscolher(evento)
+    if (aoEscolher) aoEscolher(evento, href)
     else if (rolarSeJaEstiverNaSecao(href)) evento.preventDefault()
   }
 

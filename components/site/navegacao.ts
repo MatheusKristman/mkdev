@@ -45,12 +45,13 @@ export function idDaSecao(href: string): string {
 /**
  * Seção do menu que está ativa enquanto o visitante rola a página inicial, ou
  * `null` se nenhuma. `cruzando` são os ids das seções que cruzam a linha de
- * ativação, na ordem da página.
+ * ativação. Seções sem link no menu são ignoradas e, na transição entre duas,
+ * vence a de cima: os links estão na ordem da página.
  */
 export function escolherSecaoAtiva(
   cruzando: readonly string[],
   links: readonly { href: string }[]
 ): string | null {
-  const comLink = new Set(links.map((link) => idDaSecao(link.href)))
-  return cruzando.find((id) => comLink.has(id)) ?? null
+  const ids = links.map((link) => idDaSecao(link.href))
+  return ids.find((id) => cruzando.includes(id)) ?? null
 }

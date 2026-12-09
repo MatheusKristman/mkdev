@@ -67,7 +67,7 @@ export function MenuMobile() {
               <li key={link.href} className="border-b border-linha">
                 <LinkDaSecao
                   href={link.href}
-                  aoEscolher={(evento) => escolherSecao(evento, link.href)}
+                  aoEscolher={escolherSecao}
                   className="flex min-h-14 items-center text-xl font-normal text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
                 >
                   {link.rotulo}
