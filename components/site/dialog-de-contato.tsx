@@ -1,8 +1,14 @@
 "use client"
 
-import { ArrowRight, Loader2, XIcon } from "lucide-react"
+import { ArrowRight, CircleAlert, Loader2, XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { useActionState, useEffect, useState } from "react"
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useState,
+} from "react"
+import { useForm, type FieldErrors, type Resolver } from "react-hook-form"
 import { toast } from "sonner"
 
 import {
@@ -17,8 +23,8 @@ import {
 import {
   limites,
   opcoesDeServico,
+  validarMensagem,
   type CampoDoFormulario,
-  type CamposDoFormulario,
   type ErrosDaMensagem,
 } from "@/content/mensagem"
 import { cn } from "@/lib/utils"
@@ -27,18 +33,8 @@ import { ignorarBarraDeRolagem } from "./dialog-do-projeto"
 import { enviarMensagem, type EstadoDoEnvio } from "./enviar-mensagem"
 import { estiloDoCtaPrincipal } from "./estilo-do-cta"
 
-/**
- * O estado do envio mais o número de respostas com erros de validação. Esse
- * número é a `key` do formulário: o React limpa o formulário depois de cada
- * envio, e só remontando com os valores enviados como `defaultValue` (o
- * `select` inclusive) eles voltam. Fica no mesmo estado da action para chegar
- * junto com os valores.
- */
-type EstadoDoModal = EstadoDoEnvio & { tentativa: number }
+const estadoInicial: EstadoDoEnvio = { tipo: "inicial" }
 
-const estadoInicial: EstadoDoModal = { tipo: "inicial", tentativa: 0 }
-
-const idDoFormulario = "contato-formulario"
 const idDoCampo = (campo: CampoDoFormulario) => `contato-${campo}`
 const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
 
@@ -50,10 +46,6 @@ const idDoErro = (campo: CampoDoFormulario) => `contato-${campo}-erro`
  * o cancela, e o toast do resultado aparece mesmo assim. No sucesso, o modal
  * fecha; como o conteúdo sai da tela ao fechar, o formulário reabre limpo.
  *
- * Erros de validação aparecem embaixo de cada campo, sem toast; o foco vai
- * para o primeiro campo com erro e o que o visitante escreveu continua lá.
- * Fechar o modal descarta esses erros e valores: ele reabre limpo.
- *
  * Abaixo de 768px, ocupa a tela inteira, rola por dentro e o botão de fechar
  * fica fixo no topo, como o dialog do Projeto.
  */
@@ -61,36 +53,27 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false)
   // O estado da action vive enquanto a página vive. Ao fechar o modal, o
   // estado do momento é descartado, para que erros antigos não voltem.
-  const [descartado, setDescartado] = useState<EstadoDoModal | null>(null)
+  const [descartado, setDescartado] = useState<EstadoDoEnvio | null>(null)
   const [estado, acao, enviando] = useActionState(
-    async (anterior: EstadoDoModal, formData: FormData) => {
+    async (anterior: EstadoDoEnvio, formData: FormData) => {
       const resposta = await enviarMensagem(anterior, formData)
       if (resposta.tipo === "enviado") {
         setAberto(false)
         toast.success("Mensagem enviada! Vou responder no seu e-mail.")
       }
-      const comErros = resposta.tipo === "erros-de-validacao"
-      return {
-        ...resposta,
-        tentativa: anterior.tentativa + (comErros ? 1 : 0),
-      }
+      return resposta
     },
     estadoInicial
   )
 
-  const comErros =
+  const errosDoServidor =
     estado.tipo === "erros-de-validacao" && estado !== descartado
-  const erros = comErros ? estado.erros : {}
-  const valores = comErros ? estado.valores : {}
+      ? estado.erros
+      : undefined
 
-  // Depois de cada resposta com erros, o foco vai para o primeiro campo com
-  // erro, na ordem da tela.
-  useEffect(() => {
-    if (estado.tipo !== "erros-de-validacao") return
-    document
-      .querySelector<HTMLElement>(`#${idDoFormulario} [aria-invalid="true"]`)
-      ?.focus()
-  }, [estado])
+  function enviar(formData: FormData) {
+    startTransition(() => acao(formData))
+  }
 
   function mudarAberto(abrir: boolean) {
     if (!abrir) setDescartado(estado)
@@ -135,11 +118,9 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
             </div>
 
             <Formulario
-              key={estado.tentativa}
-              acao={acao}
+              enviar={enviar}
               enviando={enviando}
-              erros={erros}
-              valores={valores}
+              errosDoServidor={errosDoServidor}
             />
           </DialogPrimitive.Content>
         </DialogOverlay>
@@ -148,48 +129,129 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Os valores do formulário no react-hook-form. */
+type ValoresDoFormulario = {
+  nome: string
+  email: string
+  whatsapp: string
+  servico: string
+  sobre: string
+  consentimento: boolean
+}
+
+const valoresIniciais: ValoresDoFormulario = {
+  nome: "",
+  email: "",
+  whatsapp: "",
+  servico: "",
+  sobre: "",
+  consentimento: false,
+}
+
+/**
+ * Valida no navegador com as mesmas regras e textos do servidor
+ * (`validarMensagem`), para que os dois nunca discordem.
+ */
+const resolverDaMensagem: Resolver<ValoresDoFormulario> = (valores) => {
+  const resultado = validarMensagem({
+    ...valores,
+    consentimento: valores.consentimento ? "on" : undefined,
+  })
+  if (resultado.tipo === "valida") return { values: valores, errors: {} }
+  return { values: {}, errors: paraErrosDoFormulario(resultado.erros) }
+}
+
+function paraErrosDoFormulario(
+  erros: ErrosDaMensagem
+): FieldErrors<ValoresDoFormulario> {
+  const errosDoFormulario: FieldErrors<ValoresDoFormulario> = {}
+  for (const [campo, mensagem] of Object.entries(erros)) {
+    errosDoFormulario[campo as CampoDoFormulario] = {
+      type: "validate",
+      message: mensagem,
+    }
+  }
+  return errosDoFormulario
+}
+
+/** Os valores como a Server Action os lê: o consentimento vira "on". */
+function paraFormData(valores: ValoresDoFormulario): FormData {
+  const formData = new FormData()
+  for (const [campo, valor] of Object.entries(valores)) {
+    if (valor === true) formData.set(campo, "on")
+    else if (typeof valor === "string") formData.set(campo, valor)
+  }
+  return formData
+}
+
 const estiloDoCampo =
   "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
 
 const estiloDoRotulo = "text-[13px] font-medium text-nevoa-clara"
 
-const estiloDoErro = "text-[13px] leading-normal font-normal text-destructive"
+const estiloDoErro =
+  "flex items-start gap-1.5 text-[13px] leading-normal font-normal text-destructive"
 
+/**
+ * O formulário, validado pelo react-hook-form com `noValidate`: os erros
+ * aparecem embaixo de cada campo, com o visual do site, e não nos balões do
+ * navegador. O foco vai para o primeiro campo com erro e nada é apagado. Os
+ * erros só são conferidos de novo a cada digitação depois do primeiro envio.
+ *
+ * O servidor valida de novo; se ele recusar algo (porque a validação daqui foi
+ * contornada), os erros dele aparecem do mesmo jeito.
+ */
 function Formulario({
-  acao,
+  enviar,
   enviando,
-  erros,
-  valores,
+  errosDoServidor,
 }: {
-  acao: (formData: FormData) => void
+  enviar: (formData: FormData) => void
   enviando: boolean
-  erros: ErrosDaMensagem
-  valores: CamposDoFormulario
+  errosDoServidor: ErrosDaMensagem | undefined
 }) {
-  /** Liga o campo à sua mensagem de erro, quando há uma. */
-  const propsDeErro = (campo: CampoDoFormulario) => ({
-    "aria-invalid": erros[campo] ? true : undefined,
-    "aria-describedby": erros[campo] ? idDoErro(campo) : undefined,
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<ValoresDoFormulario>({
+    defaultValues: valoresIniciais,
+    resolver: resolverDaMensagem,
   })
 
-  /** `id`, `name`, valor inicial e os atributos de erro de um campo de texto. */
-  const propsDoCampo = (
-    campo: Exclude<CampoDoFormulario, "consentimento">
-  ) => ({
+  useEffect(() => {
+    if (!errosDoServidor) return
+    // `validarMensagem` monta os erros na ordem da tela: o primeiro recebe o foco.
+    Object.entries(errosDoServidor).forEach(([campo, mensagem], indice) => {
+      setError(
+        campo as CampoDoFormulario,
+        { type: "server", message: mensagem },
+        { shouldFocus: indice === 0 }
+      )
+    })
+  }, [errosDoServidor, setError])
+
+  const aoEnviar = handleSubmit((valores) => enviar(paraFormData(valores)))
+
+  const erro = (campo: CampoDoFormulario) => errors[campo]?.message
+
+  /** `id`, registro no formulário e os atributos de erro de um campo. */
+  const propsDoCampo = (campo: CampoDoFormulario) => ({
     id: idDoCampo(campo),
-    name: campo,
-    defaultValue: valores[campo] ?? "",
-    ...propsDeErro(campo),
+    ...register(campo),
+    "aria-invalid": erro(campo) ? true : undefined,
+    "aria-describedby": erro(campo) ? idDoErro(campo) : undefined,
   })
 
   return (
     <form
-      id={idDoFormulario}
-      action={acao}
+      onSubmit={aoEnviar}
+      noValidate
       className="flex flex-col gap-5"
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
-        <Campo campo="nome" erro={erros.nome} rotulo="Nome">
+        <Campo campo="nome" erro={erro("nome")} rotulo="Nome">
           <input
             {...propsDoCampo("nome")}
             type="text"
@@ -200,7 +262,7 @@ function Formulario({
             className={estiloDoCampo}
           />
         </Campo>
-        <Campo campo="email" erro={erros.email} rotulo="E-mail">
+        <Campo campo="email" erro={erro("email")} rotulo="E-mail">
           <input
             {...propsDoCampo("email")}
             type="email"
@@ -214,7 +276,7 @@ function Formulario({
         </Campo>
         <Campo
           campo="whatsapp"
-          erro={erros.whatsapp}
+          erro={erro("whatsapp")}
           rotulo={
             <>
               WhatsApp{" "}
@@ -233,11 +295,11 @@ function Formulario({
         </Campo>
         <Campo
           campo="servico"
-          erro={erros.servico}
+          erro={erro("servico")}
           rotulo="Qual serviço você procura?"
         >
           {/* Começa no placeholder, que não pode ser enviado: o `value` vazio
-              não passa no `required`. */}
+              não passa na validação. */}
           <select
             {...propsDoCampo("servico")}
             required
@@ -255,11 +317,10 @@ function Formulario({
         </Campo>
       </div>
 
-      <Campo campo="sobre" erro={erros.sobre} rotulo="Sobre o projeto">
+      <Campo campo="sobre" erro={erro("sobre")} rotulo="Sobre o projeto">
         <textarea
           {...propsDoCampo("sobre")}
           required
-          minLength={limites.sobre.minimo}
           maxLength={limites.sobre.maximo}
           rows={5}
           placeholder="O que você precisa? Se tiver, conte também o prazo e o orçamento que imagina."
@@ -273,12 +334,9 @@ function Formulario({
       <div className="flex flex-col gap-2">
         <label className="flex items-start gap-3 text-sm leading-normal font-normal text-nevoa">
           <input
-            id={idDoCampo("consentimento")}
+            {...propsDoCampo("consentimento")}
             type="checkbox"
-            name="consentimento"
             required
-            defaultChecked={Boolean(valores.consentimento)}
-            {...propsDeErro("consentimento")}
             className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
           />
           <span>
@@ -295,7 +353,7 @@ function Formulario({
             .
           </span>
         </label>
-        <MensagemDeErro campo="consentimento" erro={erros.consentimento} />
+        <MensagemDeErro campo="consentimento" erro={erro("consentimento")} />
       </div>
 
       <div className="pt-1">
@@ -364,6 +422,11 @@ function MensagemDeErro({
   if (!erro) return null
   return (
     <p id={idDoErro(campo)} className={estiloDoErro}>
+      <CircleAlert
+        aria-hidden="true"
+        className="mt-[3px] size-3.5 shrink-0"
+        strokeWidth={1.75}
+      />
       {erro}
     </p>
   )
