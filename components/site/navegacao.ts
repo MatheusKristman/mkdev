@@ -1,3 +1,6 @@
+import { site } from "@/content/site"
+import { montarLinkWhatsApp } from "@/content/whatsapp"
+
 /**
  * Links do menu principal. Apontam para as âncoras da página inicial com a
  * barra na frente ("/#..."), para funcionar também a partir de outras páginas.
@@ -9,4 +12,12 @@ export const linksDasSecoes = [
   { href: "/#sobre", rotulo: "Sobre" },
 ] as const
 
-export const linkDeContato = { href: "/#contato", rotulo: "Fale comigo" } as const
+/**
+ * Destino de todos os botões de contato ("Fale comigo", "Solicitar orçamento",
+ * "Conte sua ideia"): a conversa no WhatsApp com a mensagem pronta. É um link
+ * externo, então os botões usam `<a>` comum e abrem em nova aba.
+ */
+export const linkDeContato = {
+  href: montarLinkWhatsApp(site.whatsapp.numero, site.whatsapp.mensagem),
+  rotulo: "Fale comigo",
+} as const

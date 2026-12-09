@@ -47,12 +47,14 @@ export function MenuMobile() {
             ))}
           </ul>
           <SheetClose asChild>
-            <Link
+            <a
               href={linkDeContato.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-8 inline-flex min-h-13 items-center justify-center rounded-full border border-input px-7 text-base font-normal text-luz transition-colors hover:text-white motion-reduce:transition-none"
             >
               {linkDeContato.rotulo}
-            </Link>
+            </a>
           </SheetClose>
         </nav>
       </SheetContent>

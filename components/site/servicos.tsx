@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react"
-import Link from "next/link"
 
 import { servicos } from "@/content/servicos"
 
@@ -46,8 +45,10 @@ export function Servicos() {
           ))}
 
           <li className="flex">
-            <Link
+            <a
               href={linkDeContato.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex flex-1 flex-col justify-between gap-6 bg-noir-elevado px-8 pt-9 pb-10 text-luz transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none"
             >
               <span className="font-serif text-[28px] leading-[1.2] font-normal italic">
@@ -61,7 +62,7 @@ export function Servicos() {
                   strokeWidth={1.5}
                 />
               </span>
-            </Link>
+            </a>
           </li>
         </ul>
       </div>

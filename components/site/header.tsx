@@ -23,12 +23,14 @@ export function Header() {
               {link.rotulo}
             </Link>
           ))}
-          <Link
+          <a
             href={linkDeContato.href}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex min-h-[46px] items-center rounded-full border border-input px-5 text-luz transition-colors hover:text-white motion-reduce:transition-none"
           >
             {linkDeContato.rotulo}
-          </Link>
+          </a>
         </nav>
 
         <MenuMobile />

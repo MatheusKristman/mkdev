@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react"
-import Link from "next/link"
 
 import { chamadaDoHero, subtituloDoHero } from "@/content/hero"
 import { site } from "@/content/site"
@@ -42,13 +41,15 @@ export function Hero() {
         </p>
 
         <div className="pt-2">
-          <Link
+          <a
             href={linkDeContato.href}
+            target="_blank"
+            rel="noopener noreferrer"
             className={estiloDoCtaPrincipal}
           >
             Solicitar orçamento
             <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
-          </Link>
+          </a>
         </div>
       </div>
 
