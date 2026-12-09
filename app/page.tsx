@@ -1,3 +1,4 @@
+import { Contato } from "@/components/site/contato"
 import { Hero } from "@/components/site/hero"
 import { Processo } from "@/components/site/processo"
 import { Projetos } from "@/components/site/projetos"
@@ -12,6 +13,7 @@ export default function Home() {
       <Projetos />
       <Processo />
       <Sobre />
+      <Contato />
     </>
   )
 }
