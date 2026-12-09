@@ -43,3 +43,8 @@ export type Servico = (typeof servicos)[number]
 
 /** Identificador de um dos 5 Serviços: é o que cada Projeto guarda. */
 export type ServicoId = Servico["id"]
+
+/** Nome de exibição de um Serviço a partir do id guardado no Projeto. */
+export function nomeDoServico(id: ServicoId): string {
+  return servicos.find((servico) => servico.id === id)?.nome ?? id
+}

@@ -20,6 +20,8 @@
     --color-grade: var(--grade);
     --color-noir-elevado: var(--noir-elevado);
     --color-linha-etapa: var(--linha-etapa);
+    --color-noir-faixa: var(--noir-faixa);
+    --color-borda-print: var(--borda-print);
     --color-luz: var(--luz);
     --color-feixe: var(--feixe);
     --color-feixe-suave: var(--feixe-suave);
@@ -87,6 +89,8 @@
     --grade: #1e2127; /* linhas das grades de cards */
     --noir-elevado: #111318; /* card de destaque sobre o noir */
     --linha-etapa: #262a31; /* traço no topo das etapas do processo */
+    --noir-faixa: #0d0e11; /* fundo da seção Projetos, em faixa entre divisórias */
+    --borda-print: #22252c; /* borda dos prints dos cards de Projeto */
     --luz: #edeef0;
     --feixe: #5b8cff;
     --feixe-suave: #94b4ff;
