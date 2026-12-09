@@ -19,4 +19,10 @@ describe("montarLinkWhatsApp", () => {
       "https://wa.me/5511912345678?text=Ol%C3%A1%2C%20Matheus%21%20Quero%20um%20or%C3%A7amento%2C%20n%C3%A3o%20um%20contrato."
     )
   })
+
+  it("sem mensagem, abre só a conversa, sem texto pronto", () => {
+    expect(montarLinkWhatsApp("+55 (11) 91234-5678")).toBe(
+      "https://wa.me/5511912345678"
+    )
+  })
 })

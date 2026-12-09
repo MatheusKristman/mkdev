@@ -1,7 +1,8 @@
 import { servicos, type ServicoId } from "./servicos"
+import { montarLinkWhatsApp } from "./whatsapp"
 
 /** Valor do campo de Serviço quando o visitante ainda não sabe do que precisa. */
-export const AINDA_NAO_SEI = "ainda-nao-sei"
+export const aindaNaoSei = "ainda-nao-sei"
 
 /**
  * As opções do campo de Serviço: os Serviços do conteúdo, na ordem dele, e
@@ -12,7 +13,7 @@ export const opcoesDeServico: readonly {
   nome: string
 }[] = [
   ...servicos.map((servico) => ({ valor: servico.id, nome: servico.nome })),
-  { valor: AINDA_NAO_SEI, nome: "Ainda não sei" },
+  { valor: aindaNaoSei, nome: "Ainda não sei" },
 ]
 
 /** O que o visitante envia pelo formulário de contato, já normalizado. */
@@ -21,7 +22,7 @@ export type Mensagem = {
   email: string
   /** Só dígitos; vazio quando o visitante não informou. */
   whatsapp: string
-  servico: ServicoId | typeof AINDA_NAO_SEI
+  servico: ServicoId | typeof aindaNaoSei
   sobre: string
 }
 
@@ -122,7 +123,7 @@ export function montarEmailDaMensagem(
       `Nome: ${mensagem.nome}`,
       `E-mail: ${mensagem.email}`,
       ...(mensagem.whatsapp
-        ? [`WhatsApp: https://wa.me/${comDDI(mensagem.whatsapp)}`]
+        ? [`WhatsApp: ${montarLinkWhatsApp(comDDI(mensagem.whatsapp))}`]
         : []),
       `Serviço: ${servico}`,
       "",

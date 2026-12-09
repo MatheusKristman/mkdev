@@ -94,7 +94,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
 }
 
 const estiloDoCampo =
-  "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/25 focus-visible:outline-none motion-reduce:transition-none"
+  "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none motion-reduce:transition-none"
 
 const estiloDoRotulo = "text-[13px] font-medium text-nevoa-clara"
 
