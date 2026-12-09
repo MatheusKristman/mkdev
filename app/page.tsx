@@ -7,11 +7,9 @@ import { Projetos } from "@/components/site/projetos"
 import { Servicos } from "@/components/site/servicos"
 import { Sobre } from "@/components/site/sobre"
 import { subtituloDoHero } from "@/content/hero"
-import { site } from "@/content/site"
 
 export const metadata: Metadata = {
-  // O template do layout não vale para a página do mesmo segmento.
-  title: { absolute: `${site.nome}, ${site.profissao} · ${site.marca}` },
+  // Sem título próprio: a inicial usa o padrão do layout, só a marca.
   description: subtituloDoHero,
   alternates: { canonical: "/" },
 }
