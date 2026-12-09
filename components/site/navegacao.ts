@@ -32,6 +32,7 @@ export function secaoJaNaUrl(
   atual: { pathname: string; hash: string }
 ): string | null {
   const [pathname, hash] = href.split("#")
+  if (!hash) return null
   const mesmaUrl = atual.pathname === pathname && atual.hash === `#${hash}`
   return mesmaUrl ? hash : null
 }

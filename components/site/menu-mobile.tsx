@@ -14,7 +14,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-import { rolarSeJaEstiverNaSecao } from "./link-da-secao"
+import {
+  cliqueComModificador,
+  rolarSeJaEstiverNaSecao,
+} from "./link-da-secao"
 import { linkDeContato, linksDasSecoes } from "./navegacao"
 
 /** Menu hambúrguer: substitui a navegação do header abaixo de 768px. */
@@ -28,9 +31,7 @@ export function MenuMobile() {
   // ao fechar cancela uma rolagem já em andamento. Por isso o clique só fecha o
   // menu e guarda o destino; a navegação acontece depois do fechamento.
   function escolherSecao(evento: MouseEvent<HTMLAnchorElement>, href: string) {
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) {
-      return
-    }
+    if (cliqueComModificador(evento)) return
     evento.preventDefault()
     destino.current = href
     setAberto(false)

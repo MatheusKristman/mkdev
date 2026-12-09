@@ -34,4 +34,8 @@ describe("secaoJaNaUrl", () => {
       secaoJaNaUrl("/#sobre", { pathname: "/termos", hash: "#sobre" })
     ).toBe(null)
   })
+
+  it("não devolve nada para um link sem hash", () => {
+    expect(secaoJaNaUrl("/", { pathname: "/", hash: "" })).toBe(null)
+  })
 })

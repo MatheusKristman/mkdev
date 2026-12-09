@@ -12,9 +12,15 @@ import { secaoJaNaUrl } from "./navegacao"
  */
 export function rolarSeJaEstiverNaSecao(href: string): boolean {
   const id = secaoJaNaUrl(href, window.location)
-  if (!id) return false
-  document.getElementById(id)?.scrollIntoView()
+  const secao = id ? document.getElementById(id) : null
+  if (!secao) return false
+  secao.scrollIntoView()
   return true
+}
+
+/** Cliques com tecla modificadora (abrir em nova aba etc.) seguem o padrão. */
+export function cliqueComModificador(evento: MouseEvent) {
+  return evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey
 }
 
 /**
@@ -26,10 +32,7 @@ export function LinkDaSecao({
   ...props
 }: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & { href: string }) {
   function aoClicar(evento: MouseEvent<HTMLAnchorElement>) {
-    // Cliques com tecla modificadora (nova aba etc.) seguem o padrão.
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) {
-      return
-    }
+    if (cliqueComModificador(evento)) return
     if (rolarSeJaEstiverNaSecao(href)) evento.preventDefault()
   }
 
