@@ -17,6 +17,8 @@ import type { Projeto } from "@/content/projetos"
 import { nomeDoServico } from "@/content/servicos"
 import { cn } from "@/lib/utils"
 
+import { estiloDoCtaPrincipal } from "./estilo-do-cta"
+
 /**
  * Dialog com os detalhes de um Projeto, aberto pelo elemento em `children`
  * (o botão do card). Não muda a URL. Ao fechar, o foco volta ao card.
@@ -108,7 +110,7 @@ export function DialogDoProjeto({
                     href={projeto.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-luz px-7 text-base leading-[normal] font-medium text-noir shadow-[0_0_40px_var(--feixe-brilho)] transition-colors hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                    className={cn(estiloDoCtaPrincipal, "justify-center")}
                   >
                     Visitar projeto
                     <span className="sr-only">(abre em nova aba)</span>

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { site } from "@/content/site"
 
 import { Brilho } from "./brilho"
+import { estiloDoCtaPrincipal } from "./estilo-do-cta"
 import { MockupDoHero } from "./mockup-do-hero"
 import { linkDeContato } from "./navegacao"
 
@@ -44,7 +45,7 @@ export function Hero() {
         <div className="pt-2">
           <Link
             href={linkDeContato.href}
-            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-luz px-7 text-base leading-[normal] font-medium text-noir shadow-[0_0_40px_var(--feixe-brilho)] transition-colors hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+            className={estiloDoCtaPrincipal}
           >
             Solicitar orçamento
             <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
