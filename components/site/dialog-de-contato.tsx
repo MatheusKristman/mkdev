@@ -107,6 +107,8 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
     estado.tipo === "erros-de-validacao" && estado !== descartado
       ? estado.erros
       : undefined
+  const falhouNoEnvio =
+    estado.tipo === "falha-no-envio" && estado !== descartado
 
   function enviarAoServidor(formData: FormData) {
     startTransition(() => acao(formData))
@@ -160,6 +162,7 @@ export function DialogDeContato({ children }: { children: React.ReactNode }) {
               enviarAoServidor={enviarAoServidor}
               enviando={enviando}
               errosDoServidor={errosDoServidor}
+              falhouNoEnvio={falhouNoEnvio}
             />
           </DialogPrimitive.Content>
         </DialogOverlay>
@@ -259,15 +262,21 @@ const estiloDoErro =
  *
  * O servidor valida de novo; se ele recusar algo (porque a validação daqui foi
  * contornada), os erros dele aparecem do mesmo jeito.
+ *
+ * Depois de uma falha no envio, uma linha embaixo do botão repete a saída pelo
+ * WhatsApp do toast. Ela é alcançável pelo teclado, e o toast não: o modal
+ * prende o foco.
  */
 function Formulario({
   enviarAoServidor,
   enviando,
   errosDoServidor,
+  falhouNoEnvio,
 }: {
   enviarAoServidor: (formData: FormData) => void
   enviando: boolean
   errosDoServidor: ErrosDaMensagem | undefined
+  falhouNoEnvio: boolean
 }) {
   const {
     register,
@@ -424,7 +433,7 @@ function Formulario({
         </FieldContent>
       </Field>
 
-      <div className="pt-1">
+      <div className="flex flex-col items-start gap-3 pt-1">
         <button
           type="submit"
           disabled={enviando || isSubmitting}
@@ -453,6 +462,29 @@ function Formulario({
             </>
           )}
         </button>
+        {falhouNoEnvio && !enviando && (
+          // Sem `role="alert"`: o toast já anuncia a falha ao leitor de tela.
+          <p className={estiloDoErro}>
+            <CircleAlert
+              aria-hidden="true"
+              className="mt-[3px] size-3.5 shrink-0"
+              strokeWidth={1.75}
+            />
+            <span>
+              Não consegui enviar. Tente de novo ou{" "}
+              <a
+                href={linkDeContato.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-luz underline underline-offset-3 hover:text-white"
+              >
+                fale comigo no WhatsApp
+                <span className="sr-only"> (abre em nova aba)</span>
+              </a>
+              .
+            </span>
+          </p>
+        )}
       </div>
     </form>
   )
