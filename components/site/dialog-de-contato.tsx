@@ -197,7 +197,9 @@ const resolverDaMensagem: Resolver<ValoresDoFormulario> = (valores) => {
   const resultado = validarMensagem(paraCampos(valores))
   // O robô segue para o servidor como se estivesse tudo certo, e o servidor
   // finge o envio: nada aqui denuncia que o honeypot foi notado.
-  if (resultado.tipo !== "invalida") return { values: valores, errors: {} }
+  if (resultado.tipo === "valida" || resultado.tipo === "robo") {
+    return { values: valores, errors: {} }
+  }
   return { values: {}, errors: paraErrosDoFormulario(resultado.erros) }
 }
 
@@ -407,7 +409,12 @@ function Formulario({
         />
       </Campo>
 
-      <div aria-hidden="true" className="sr-only">
+      {/* Fora da tela em vez de `sr-only`, que serve para expor conteúdo a
+          leitores de tela: aqui o campo some para todos. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[9999px] size-px overflow-hidden"
+      >
         <label htmlFor={idDoCampo("site")}>Site da empresa</label>
         <input
           {...register("site")}

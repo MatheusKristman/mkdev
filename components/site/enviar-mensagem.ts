@@ -16,15 +16,19 @@ export type EstadoDoEnvio =
   | { tipo: "enviado" }
   | { tipo: "falha-no-envio" }
 
-const campos = [
-  "nome",
-  "email",
-  "whatsapp",
-  "servico",
-  "sobre",
-  "consentimento",
-  "site",
-] as const satisfies readonly (keyof CamposDoFormulario)[]
+/**
+ * Todos os campos do formulário. O `Record` obriga a listar cada um: se
+ * faltar o honeypot aqui, o robô passaria sem que nada avisasse.
+ */
+const campos = Object.keys({
+  nome: true,
+  email: true,
+  whatsapp: true,
+  servico: true,
+  sobre: true,
+  consentimento: true,
+  site: true,
+} satisfies Record<keyof CamposDoFormulario, true>) as (keyof CamposDoFormulario)[]
 
 /**
  * Server Action do formulário de contato (via `useActionState`): valida a
