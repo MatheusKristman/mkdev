@@ -65,15 +65,13 @@ export function MenuMobile() {
           <ul className="flex flex-col">
             {linksDasSecoes.map((link) => (
               <li key={link.href} className="border-b border-linha">
-                <SheetClose asChild>
-                  <Link
-                    href={link.href}
-                    onClick={(evento) => escolherSecao(evento, link.href)}
-                    className="flex min-h-14 items-center text-xl font-normal text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
-                  >
-                    {link.rotulo}
-                  </Link>
-                </SheetClose>
+                <Link
+                  href={link.href}
+                  onClick={(evento) => escolherSecao(evento, link.href)}
+                  className="flex min-h-14 items-center text-xl font-normal text-nevoa-clara transition-colors hover:text-white motion-reduce:transition-none"
+                >
+                  {link.rotulo}
+                </Link>
               </li>
             ))}
           </ul>
