@@ -12,6 +12,9 @@
     --color-noir: var(--noir);
     --color-grafite: var(--grafite);
     --color-nevoa: var(--nevoa);
+    --color-nevoa-clara: var(--nevoa-clara);
+    --color-nevoa-escura: var(--nevoa-escura);
+    --color-linha: var(--linha);
     --color-luz: var(--luz);
     --color-feixe: var(--feixe);
     --color-feixe-suave: var(--feixe-suave);
@@ -68,6 +71,9 @@
     --noir: #0a0b0d;
     --grafite: #15171c;
     --nevoa: #a8afba;
+    --nevoa-clara: #b4bac4; /* links do menu */
+    --nevoa-escura: #8f96a2; /* rótulos e texto do rodapé */
+    --linha: #1a1d22; /* divisórias entre seções */
     --luz: #edeef0;
     --feixe: #5b8cff;
     --feixe-suave: #94b4ff;
@@ -95,7 +101,7 @@
     --chart-1: var(--feixe);
     --chart-2: var(--feixe-suave);
     --chart-3: var(--nevoa);
-    --chart-4: #8f96a2;
+    --chart-4: var(--nevoa-escura);
     --chart-5: #3a3f48;
     --radius: 0.625rem;
     --sidebar: var(--grafite);

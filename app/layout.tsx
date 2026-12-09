@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google"
+import { Header } from "@/components/site/header"
+import { Rodape } from "@/components/site/rodape"
+
 import "./globals.css"
 
 // Títulos em peso 300, texto em 400.
@@ -38,7 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`dark ${interTight.variable} ${instrumentSerif.variable} ${geistMono.variable} antialiased`}
     >
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Rodape />
+      </body>
     </html>
   )
 }
