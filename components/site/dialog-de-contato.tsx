@@ -21,6 +21,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import {
   limites,
   opcoesDeServico,
   validarMensagem,
@@ -194,10 +202,21 @@ function paraFormData(valores: ValoresDoFormulario): FormData {
 const estiloDoCampo =
   "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
 
-const estiloDoRotulo = "text-[13px] font-medium text-nevoa-clara"
+/**
+ * Desfaz no `Input` e no `Textarea` do shadcn o que o `estiloDoCampo` não
+ * sobrescreve sozinho: a altura fixa, o fundo e a fonte do tema escuro, o
+ * anel permanente nos campos inválidos e o crescimento automático do
+ * `Textarea`. Assim eles ficam iguais ao `select` nativo.
+ */
+const ajustesDoShadcn =
+  "h-auto field-sizing-fixed md:text-[15px] dark:bg-noir aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive/30"
+
+/** `block` desfaz o `flex` do `FieldLabel`, que separaria o texto do rótulo. */
+const estiloDoRotulo =
+  "block text-[13px] leading-normal font-medium text-nevoa-clara"
 
 const estiloDoErro =
-  "flex items-start gap-1.5 text-[13px] leading-normal font-normal text-destructive"
+  "flex items-start gap-1.5 text-[13px] leading-normal font-normal"
 
 /**
  * O formulário, validado pelo react-hook-form com `noValidate`: os erros
@@ -261,18 +280,18 @@ function Formulario({
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
         <Campo campo="nome" erro={erro("nome")} rotulo="Nome">
-          <input
+          <Input
             {...propsDoCampo("nome")}
             type="text"
             required
             maxLength={limites.nome.maximo}
             autoComplete="name"
             placeholder="Como posso te chamar?"
-            className={estiloDoCampo}
+            className={cn(estiloDoCampo, ajustesDoShadcn)}
           />
         </Campo>
         <Campo campo="email" erro={erro("email")} rotulo="E-mail">
-          <input
+          <Input
             {...propsDoCampo("email")}
             type="email"
             required
@@ -280,7 +299,7 @@ function Formulario({
             autoComplete="email"
             inputMode="email"
             placeholder="voce@empresa.com.br"
-            className={estiloDoCampo}
+            className={cn(estiloDoCampo, ajustesDoShadcn)}
           />
         </Campo>
         <Campo
@@ -293,13 +312,13 @@ function Formulario({
             </>
           }
         >
-          <input
+          <Input
             {...propsDoCampo("whatsapp")}
             type="tel"
             autoComplete="tel"
             inputMode="tel"
             placeholder="(00) 00000-0000"
-            className={estiloDoCampo}
+            className={cn(estiloDoCampo, ajustesDoShadcn)}
           />
         </Campo>
         <Campo
@@ -327,7 +346,7 @@ function Formulario({
       </div>
 
       <Campo campo="sobre" erro={erro("sobre")} rotulo="Sobre o projeto">
-        <textarea
+        <Textarea
           {...propsDoCampo("sobre")}
           required
           maxLength={limites.sobre.maximo}
@@ -335,20 +354,28 @@ function Formulario({
           placeholder="O que você precisa? Se tiver, conte também o prazo e o orçamento que imagina."
           className={cn(
             estiloDoCampo,
+            ajustesDoShadcn,
             "min-h-[140px] resize-y leading-[1.6]"
           )}
         />
       </Campo>
 
-      <div className="flex flex-col gap-2">
-        <label className="flex items-start gap-3 text-sm leading-normal font-normal text-nevoa">
-          <input
-            {...propsDoCampo("consentimento")}
-            type="checkbox"
-            required
-            className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
-          />
-          <span>
+      <Field
+        orientation="horizontal"
+        data-invalid={erro("consentimento") ? true : undefined}
+        className="items-start gap-3"
+      >
+        <input
+          {...propsDoCampo("consentimento")}
+          type="checkbox"
+          required
+          className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-feixe"
+        />
+        <FieldContent className="gap-2">
+          <FieldLabel
+            htmlFor={idDoCampo("consentimento")}
+            className="block cursor-pointer text-sm leading-normal font-normal text-nevoa select-auto"
+          >
             Concordo com o uso dos meus dados para receber o retorno, conforme a{" "}
             <a
               href="/privacidade"
@@ -360,10 +387,10 @@ function Formulario({
               <span className="sr-only"> (abre em nova aba)</span>
             </a>
             .
-          </span>
-        </label>
-        <MensagemDeErro campo="consentimento" erro={erro("consentimento")} />
-      </div>
+          </FieldLabel>
+          <MensagemDeErro campo="consentimento" erro={erro("consentimento")} />
+        </FieldContent>
+      </Field>
 
       <div className="pt-1">
         <button
@@ -411,13 +438,13 @@ function Campo({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={idDoCampo(campo)} className={estiloDoRotulo}>
+    <Field data-invalid={erro ? true : undefined}>
+      <FieldLabel htmlFor={idDoCampo(campo)} className={estiloDoRotulo}>
         {rotulo}
-      </label>
+      </FieldLabel>
       {children}
       <MensagemDeErro campo={campo} erro={erro} />
-    </div>
+    </Field>
   )
 }
 
@@ -430,13 +457,13 @@ function MensagemDeErro({
 }) {
   if (!erro) return null
   return (
-    <p id={idDoErro(campo)} className={estiloDoErro}>
+    <FieldError id={idDoErro(campo)} className={estiloDoErro}>
       <CircleAlert
         aria-hidden="true"
         className="mt-[3px] size-3.5 shrink-0"
         strokeWidth={1.75}
       />
       {erro}
-    </p>
+    </FieldError>
   )
 }
