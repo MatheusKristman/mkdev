@@ -65,19 +65,19 @@ export const site: ConfiguracaoDoSite = {
   marca: "MKDev",
   nome: "Matheus Kristman",
   profissao: "desenvolvedor fullstack",
-  dominio: "https://seu-dominio.com.br",
-  email: "seu-email@dominio.com",
+  dominio: "https://www.mkdevsolutions.com.br",
+  email: "contato@mkdevsolutions.com.br",
   whatsapp: {
-    numero: "+55 (00) 00000-0000",
+    numero: "+55 (11) 91004-1998",
     mensagem:
       "Olá, Matheus! Vim pelo seu site e quero conversar sobre um projeto.",
   },
   redes: {
-    linkedin: "https://www.linkedin.com/in/seu-perfil",
-    github: "https://github.com/seu-usuario",
+    linkedin: "https://www.linkedin.com/in/matheus-kristman",
+    github: "https://github.com/MatheusKristman",
   },
   hero: {
-    dominioDoMockup: "dominio-do-projeto.com.br",
+    dominioDoMockup: "mkdevsolutions.com.br",
     prints: {
       central: { src: heroDestaque, alt: "Tela inicial de um projeto entregue" },
       esquerda: { src: heroEsquerda, alt: "Tela de um projeto entregue" },
