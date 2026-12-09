@@ -1,3 +1,6 @@
+import Link from "next/link"
+
+import { site } from "@/content/site"
 import { cn } from "@/lib/utils"
 
 const tamanhos = {
@@ -13,23 +16,20 @@ const tamanhos = {
   },
 } as const
 
-type LogoProps = {
-  tamanho?: keyof typeof tamanhos
-  className?: string
-}
+type Tamanho = keyof typeof tamanhos
 
 // O tamanho vem antes da altura de linha no `cn`: um `text-*` depois de um
 // `leading-*` faria o merge descartar o `leading-*`.
 
 /** Logo A, "Cursor de luz": "mk" em sans, "dev" em serifa itálica e o cursor aceso. */
-export function Logo({ tamanho = "header", className }: LogoProps) {
+export function Logo({ tamanho = "header" }: { tamanho?: Tamanho }) {
   const estilo = tamanhos[tamanho]
 
   return (
     <span
       role="img"
-      aria-label="MKDev"
-      className={cn("flex items-end gap-px text-luz", className)}
+      aria-label={site.marca}
+      className="flex items-end gap-px text-luz"
     >
       <span
         className={cn(estilo.mk, "leading-none font-medium tracking-[-0.04em]")}
@@ -43,5 +43,14 @@ export function Logo({ tamanho = "header", className }: LogoProps) {
         className={cn("mb-[3px] ml-[3px] block h-0.5 bg-feixe", estilo.cursor)}
       />
     </span>
+  )
+}
+
+/** Logo que leva à página inicial, como no header e no rodapé. */
+export function LogoComLink({ tamanho }: { tamanho?: Tamanho }) {
+  return (
+    <Link href="/" aria-label={`${site.marca} — início`} className="flex">
+      <Logo tamanho={tamanho} />
+    </Link>
   )
 }
