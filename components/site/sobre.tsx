@@ -1,4 +1,3 @@
-import { Check } from "lucide-react"
 import Image from "next/image"
 
 import { site } from "@/content/site"
@@ -60,12 +59,7 @@ export function Sobre() {
                   key={item}
                   className="flex items-center gap-3 text-base leading-[normal] font-normal"
                 >
-                  <Check
-                    aria-hidden="true"
-                    className="size-[18px] shrink-0 text-feixe"
-                    strokeWidth={1.6}
-                    absoluteStrokeWidth
-                  />
+                  <IconeDeCheck />
                   {item}
                 </li>
               ))}
@@ -74,5 +68,23 @@ export function Sobre() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Check do artboard: o traço difere do `Check` do Lucide. Decorativo. */
+function IconeDeCheck() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-[18px] shrink-0 text-feixe"
+    >
+      <path d="M3.5 9.5l3.5 3.5 7.5-8" />
+    </svg>
   )
 }
