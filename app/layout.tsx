@@ -1,7 +1,10 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google"
+
 import { Header } from "@/components/site/header"
 import { Rodape } from "@/components/site/rodape"
+import { site } from "@/content/site"
 
 import "./globals.css"
 
@@ -25,9 +28,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 })
 
+// Cada página define o próprio título e a própria descrição. O `openGraph`
+// fica só aqui: se uma página definir o dela, substitui este inteiro (o merge
+// é raso). Título e descrição das prévias vêm dos de cada página, e a imagem,
+// do `opengraph-image.tsx`.
 export const metadata: Metadata = {
-  title: { default: "MKDev", template: "%s · MKDev" },
-  description: "Portfólio de Matheus Kristman",
+  metadataBase: new URL(site.dominio),
+  title: { default: site.marca, template: `%s · ${site.marca}` },
+  description: `Portfólio de ${site.nome}, desenvolvedor fullstack.`,
+  applicationName: site.marca,
+  authors: [{ name: site.nome, url: site.dominio }],
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: site.marca,
+  },
+  twitter: { card: "summary_large_image" },
 }
 
 export const viewport: Viewport = {
@@ -45,6 +61,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Rodape />
+        {/* Analytics sem cookies: só dados de navegação anônimos. */}
+        <Analytics />
       </body>
     </html>
   )

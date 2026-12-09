@@ -7,6 +7,7 @@ import { site } from "@/content/site"
 export const metadata: Metadata = {
   title: "Política de privacidade",
   description: `Como a ${site.marca} usa e protege os dados de quem entra em contato. O site não usa cookies de rastreamento.`,
+  alternates: { canonical: "/privacidade" },
 }
 
 export default function Privacidade() {

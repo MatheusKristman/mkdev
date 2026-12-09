@@ -7,6 +7,7 @@ import { site } from "@/content/site"
 export const metadata: Metadata = {
   title: "Termos e condições",
   description: `Regras de orçamento, pagamento, prazos, propriedade e suporte dos serviços de desenvolvimento da ${site.marca}.`,
+  alternates: { canonical: "/termos" },
 }
 
 export default function Termos() {

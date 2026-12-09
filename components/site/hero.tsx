@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
+import { chamadaDoHero } from "@/content/hero"
 import { site } from "@/content/site"
 
 import { Brilho } from "./brilho"
@@ -30,9 +31,9 @@ export function Hero() {
           id="hero-titulo"
           className="text-[clamp(48px,7vw,104px)] leading-[0.98] font-light tracking-[-0.045em] text-balance"
         >
-          Transformo ideias em
+          {chamadaDoHero.inicio}
           <em className="block font-serif font-normal tracking-[-0.015em] text-feixe-suave italic [text-shadow:0_0_40px_var(--feixe-brilho)]">
-            soluções que funcionam.
+            {chamadaDoHero.enfase}
           </em>
         </h1>
 
