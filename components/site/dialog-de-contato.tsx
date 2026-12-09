@@ -203,20 +203,25 @@ const estiloDoCampo =
   "box-border min-h-12 w-full rounded-[10px] border border-input bg-noir px-4 py-3 text-[15px] font-normal text-luz transition-[border-color,box-shadow] placeholder:text-nevoa-escura focus-visible:border-feixe focus-visible:ring-3 focus-visible:ring-ring/22 focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 motion-reduce:transition-none"
 
 /**
- * Desfaz no `Input` e no `Textarea` do shadcn o que o `estiloDoCampo` não
- * sobrescreve sozinho: a altura fixa, o fundo e a fonte do tema escuro, o
- * anel permanente nos campos inválidos e o crescimento automático do
+ * O `estiloDoCampo` no `Input` e no `Textarea` do shadcn. O resto desfaz o
+ * que ele não sobrescreve sozinho: a altura fixa, o fundo e a fonte do tema
+ * escuro, o anel permanente nos campos inválidos e o crescimento automático do
  * `Textarea`. Assim eles ficam iguais ao `select` nativo.
  */
-const ajustesDoShadcn =
+const estiloDoCampoDeTexto = cn(
+  estiloDoCampo,
   "h-auto field-sizing-fixed md:text-[15px] dark:bg-noir aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive/30"
+)
 
-/** `block` desfaz o `flex` do `FieldLabel`, que separaria o texto do rótulo. */
+/**
+ * `block` desfaz o `flex` do `FieldLabel`, que separaria o texto do rótulo, e
+ * `select-auto` deixa o texto selecionável, como no resto do site.
+ */
 const estiloDoRotulo =
-  "block text-[13px] leading-normal font-medium text-nevoa-clara"
+  "block text-[13px] leading-normal font-medium text-nevoa-clara select-auto"
 
 const estiloDoErro =
-  "flex items-start gap-1.5 text-[13px] leading-normal font-normal"
+  "flex items-start gap-1.5 text-[13px] leading-normal font-normal text-destructive"
 
 /**
  * O formulário, validado pelo react-hook-form com `noValidate`: os erros
@@ -287,7 +292,7 @@ function Formulario({
             maxLength={limites.nome.maximo}
             autoComplete="name"
             placeholder="Como posso te chamar?"
-            className={cn(estiloDoCampo, ajustesDoShadcn)}
+            className={estiloDoCampoDeTexto}
           />
         </Campo>
         <Campo campo="email" erro={erro("email")} rotulo="E-mail">
@@ -299,7 +304,7 @@ function Formulario({
             autoComplete="email"
             inputMode="email"
             placeholder="voce@empresa.com.br"
-            className={cn(estiloDoCampo, ajustesDoShadcn)}
+            className={estiloDoCampoDeTexto}
           />
         </Campo>
         <Campo
@@ -318,7 +323,7 @@ function Formulario({
             autoComplete="tel"
             inputMode="tel"
             placeholder="(00) 00000-0000"
-            className={cn(estiloDoCampo, ajustesDoShadcn)}
+            className={estiloDoCampoDeTexto}
           />
         </Campo>
         <Campo
@@ -353,8 +358,7 @@ function Formulario({
           rows={5}
           placeholder="O que você precisa? Se tiver, conte também o prazo e o orçamento que imagina."
           className={cn(
-            estiloDoCampo,
-            ajustesDoShadcn,
+            estiloDoCampoDeTexto,
             "min-h-[140px] resize-y leading-[1.6]"
           )}
         />
@@ -388,7 +392,7 @@ function Formulario({
             </a>
             .
           </FieldLabel>
-          <MensagemDeErro campo="consentimento" erro={erro("consentimento")} />
+          <ErroDoCampo campo="consentimento" erro={erro("consentimento")} />
         </FieldContent>
       </Field>
 
@@ -443,12 +447,12 @@ function Campo({
         {rotulo}
       </FieldLabel>
       {children}
-      <MensagemDeErro campo={campo} erro={erro} />
+      <ErroDoCampo campo={campo} erro={erro} />
     </Field>
   )
 }
 
-function MensagemDeErro({
+function ErroDoCampo({
   campo,
   erro,
 }: {
@@ -457,7 +461,15 @@ function MensagemDeErro({
 }) {
   if (!erro) return null
   return (
-    <FieldError id={idDoErro(campo)} className={estiloDoErro}>
+    // Sem o `role="alert"` do `FieldError`: com vários erros de uma vez, ou a
+    // cada tecla na revalidação, os alertas se atropelariam no leitor de tela.
+    // O foco vai para o primeiro campo com erro, que lê o erro pelo
+    // `aria-describedby`.
+    <FieldError
+      id={idDoErro(campo)}
+      role={undefined}
+      className={estiloDoErro}
+    >
       <CircleAlert
         aria-hidden="true"
         className="mt-[3px] size-3.5 shrink-0"
