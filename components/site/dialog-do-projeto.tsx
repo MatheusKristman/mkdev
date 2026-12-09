@@ -21,9 +21,16 @@ import { cn } from "@/lib/utils"
  * Dialog com os detalhes de um Projeto, aberto pelo elemento em `children`
  * (o botão do card). Não muda a URL. Ao fechar, o foco volta ao card.
  *
- * Acima de 768px, o dialog fica centralizado e o fundo rola quando ele é mais
- * alto que a tela. Abaixo disso, ocupa a tela inteira, rola por dentro e o
- * botão de fechar fica fixo no topo.
+ * Acima de 768px, o dialog fica centralizado e a largura dele diminui em telas
+ * baixas, para que a foto aberta (16:10) caiba e o dialog inteiro apareça sem
+ * rolar. Na conta, 540px é o que não é foto na altura (cabeçalho, textos,
+ * ficha e margens) e `--largura-sem-foto` é o que não é foto na largura: as
+ * margens e, quando há, a coluna de miniaturas. Assim a foto aberta tem o
+ * mesmo tamanho com ou sem miniaturas. Com menos de 720px de largura, o fundo
+ * rola.
+ *
+ * Abaixo de 768px, ocupa a tela inteira, rola por dentro e o botão de fechar
+ * fica fixo no topo.
  */
 export function DialogDoProjeto({
   projeto,
@@ -33,6 +40,7 @@ export function DialogDoProjeto({
   children: React.ReactNode
 }) {
   const servico = nomeDoServico(projeto.servico)
+  const larguraSemFoto = temMiniaturas(projeto.fotos) ? "228px" : "72px"
 
   return (
     <Dialog>
@@ -40,11 +48,12 @@ export function DialogDoProjeto({
 
       <DialogPortal>
         {/* O conteúdo fica dentro do fundo para que o fundo seja o que rola. */}
-        <DialogOverlay className="overflow-y-auto bg-noir-fundo bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--feixe-brilho)_60%,transparent),transparent_60%)] duration-200 supports-backdrop-filter:backdrop-blur-none md:px-[clamp(16px,3vw,48px)] md:py-12">
+        <DialogOverlay className="overflow-y-auto bg-noir-fundo bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--feixe-brilho)_60%,transparent),transparent_60%)] duration-200 supports-backdrop-filter:backdrop-blur-none md:px-[clamp(16px,3vw,48px)] md:py-8">
           <DialogPrimitive.Content
             aria-describedby={undefined}
             onPointerDownOutside={ignorarBarraDeRolagem}
-            className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-8 bg-noir-faixa p-5 text-luz shadow-[0_40px_120px_rgb(0_0_0/0.7)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 motion-reduce:animate-none md:min-h-0 md:rounded-2xl md:border md:border-linha-etapa md:p-[clamp(20px,3vw,36px)]"
+            style={{ "--largura-sem-foto": larguraSemFoto } as React.CSSProperties}
+            className="relative mx-auto flex min-h-full w-full max-w-[1120px] flex-col gap-8 bg-noir-faixa p-5 text-luz shadow-[0_40px_120px_rgb(0_0_0/0.7)] duration-200 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 motion-reduce:animate-none md:max-w-[min(1120px,max(720px,calc((100dvh-540px)*1.6+var(--largura-sem-foto))))] md:min-h-0 md:rounded-2xl md:border md:border-linha-etapa md:p-[clamp(20px,3vw,36px)]"
           >
             {/*
              * Sem altura e antes do cabeçalho, o botão de fechar se sobrepõe
@@ -72,7 +81,7 @@ export function DialogDoProjeto({
             <Galeria fotos={projeto.fotos} />
 
             <div className="flex flex-wrap gap-x-14 gap-y-10 border-t border-grade pt-2">
-              <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-7 pt-6">
+              <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-7 pt-6">
                 <BlocoDeTexto titulo="Sobre o projeto" texto={projeto.sobre} />
                 <BlocoDeTexto
                   titulo={
@@ -87,7 +96,7 @@ export function DialogDoProjeto({
                 />
               </div>
 
-              <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-6 pt-6">
+              <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-6 pt-6">
                 <dl className="flex flex-col gap-4">
                   <ItemDaFicha rotulo="Cliente" valor={projeto.cliente} />
                   <ItemDaFicha rotulo="Serviço" valor={servico} />
@@ -135,6 +144,11 @@ function ignorarBarraDeRolagem(
   }
 }
 
+/** Com uma foto só, a galeria não mostra miniaturas. */
+function temMiniaturas(fotos: Projeto["fotos"]) {
+  return fotos.length > 1
+}
+
 /**
  * Miniaturas e a foto aberta. A primeira foto começa aberta e clicar numa
  * miniatura a abre. Com uma foto só, não há miniaturas. Como o conteúdo do
@@ -146,7 +160,7 @@ function Galeria({ fotos }: { fotos: Projeto["fotos"] }) {
 
   return (
     <div className="flex flex-col-reverse gap-4 md:flex-row">
-      {fotos.length > 1 && (
+      {temMiniaturas(fotos) && (
         <ul
           aria-label="Fotos do projeto"
           className="-m-1 flex gap-3 overflow-x-auto p-1 md:w-[148px] md:shrink-0 md:flex-col md:overflow-visible"
