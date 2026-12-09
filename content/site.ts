@@ -24,6 +24,8 @@ export type ConfiguracaoDoSite = {
   marca: string
   /** Nome completo do Matheus. */
   nome: string
+  /** Como ele se apresenta, depois do nome, no título e na prévia do site. */
+  profissao: string
   /** Endereço público do site, com protocolo. Base das URLs absolutas (SEO). */
   dominio: string
   email: string
@@ -66,6 +68,7 @@ export type ConfiguracaoDoSite = {
 export const site: ConfiguracaoDoSite = {
   marca: "MKDev",
   nome: "Matheus Kristman",
+  profissao: "desenvolvedor fullstack",
   dominio: "https://seu-dominio.com.br",
   email: "seu-email@dominio.com",
   whatsapp: {

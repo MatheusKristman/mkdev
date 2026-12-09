@@ -35,7 +35,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.dominio),
   title: { default: site.marca, template: `%s · ${site.marca}` },
-  description: `Portfólio de ${site.nome}, desenvolvedor fullstack.`,
+  description: `Portfólio de ${site.nome}, ${site.profissao}.`,
   applicationName: site.marca,
   authors: [{ name: site.nome, url: site.dominio }],
   openGraph: {

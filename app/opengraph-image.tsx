@@ -52,7 +52,8 @@ export default function Image() {
           fontFamily: "Inter Tight",
         }}
       >
-        {/* Logo A, "Cursor de luz" */}
+        {/* Logo A, "Cursor de luz": repete `components/site/logo.tsx` em estilos
+            inline, porque o ImageResponse não lê classes do Tailwind. */}
         <div style={{ display: "flex", alignItems: "flex-end", gap: 1 }}>
           <span
             style={{
@@ -128,7 +129,7 @@ export default function Image() {
               boxShadow: `0 0 12px ${cores.feixe}`,
             }}
           />
-          {`${site.nome} · desenvolvedor fullstack`}
+          {`${site.nome} · ${site.profissao}`}
         </div>
       </div>
     ),

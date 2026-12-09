@@ -6,13 +6,13 @@ import { Processo } from "@/components/site/processo"
 import { Projetos } from "@/components/site/projetos"
 import { Servicos } from "@/components/site/servicos"
 import { Sobre } from "@/components/site/sobre"
+import { subtituloDoHero } from "@/content/hero"
 import { site } from "@/content/site"
 
 export const metadata: Metadata = {
   // O template do layout não vale para a página do mesmo segmento.
-  title: { absolute: `${site.nome}, desenvolvedor fullstack · ${site.marca}` },
-  description:
-    "Sites e sistemas que tiram projetos do papel, acabam com tarefas manuais e deixam o dia a dia do seu negócio mais simples. Atendimento direto e sem complicação.",
+  title: { absolute: `${site.nome}, ${site.profissao} · ${site.marca}` },
+  description: subtituloDoHero,
   alternates: { canonical: "/" },
 }
 

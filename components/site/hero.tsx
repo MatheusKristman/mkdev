@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
-import { chamadaDoHero } from "@/content/hero"
+import { chamadaDoHero, subtituloDoHero } from "@/content/hero"
 import { site } from "@/content/site"
 
 import { Brilho } from "./brilho"
@@ -38,9 +38,7 @@ export function Hero() {
         </h1>
 
         <p className="max-w-[560px] text-lg leading-[1.6] font-normal text-pretty text-nevoa">
-          Sites e sistemas que tiram projetos do papel, acabam com tarefas
-          manuais e deixam o dia a dia do seu negócio mais simples. Com
-          atendimento direto e sem complicação.
+          {subtituloDoHero}
         </p>
 
         <div className="pt-2">
