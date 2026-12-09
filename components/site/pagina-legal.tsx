@@ -57,7 +57,7 @@ export function PaginaLegal({
                 id={idDoTitulo}
                 className="flex items-baseline gap-4 text-[22px] leading-[normal] font-normal tracking-[-0.02em]"
               >
-                <span className="font-serif text-2xl text-nevoa-escura italic">
+                <span className="font-serif text-[24px] leading-[normal] text-nevoa-escura italic">
                   {numero}
                 </span>
                 {secao.titulo}

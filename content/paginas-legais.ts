@@ -11,7 +11,7 @@ export type SecaoLegal = {
   texto: string
 }
 
-const { diasDeSuporte } = site.termos
+const { diasDeSuporte, formaDePagamento } = site.termos
 
 export const secoesDosTermos: readonly SecaoLegal[] = [
   {
@@ -25,7 +25,7 @@ export const secoesDosTermos: readonly SecaoLegal[] = [
   },
   {
     titulo: "Orçamento e pagamento",
-    texto: `Cada projeto tem uma proposta com escopo, valor e prazo. O pagamento segue o combinado na proposta: ${site.termos.formaDePagamento}. Pedidos fora do escopo são orçados à parte antes de serem feitos.`,
+    texto: `Cada projeto tem uma proposta com escopo, valor e prazo. O pagamento segue o combinado na proposta: ${formaDePagamento}. Pedidos fora do escopo são orçados à parte antes de serem feitos.`,
   },
   {
     titulo: "Prazos e entregas",
@@ -75,7 +75,7 @@ export const secoesDaPrivacidade: readonly SecaoLegal[] = [
   {
     titulo: "Quais dados eu coleto",
     texto:
-      "Coleto apenas os dados que você mesmo envia ao entrar em contato, como nome, e-mail, telefone e a mensagem sobre o seu projeto. O site também usa o Vercel Analytics, que coleta dados de navegação anônimos, como páginas visitadas e tipo de dispositivo, sem identificar quem você é.",
+      "Coleto apenas os dados que você mesmo envia ao entrar em contato, como nome, e-mail, telefone e a mensagem sobre o seu projeto. O site também usa o Vercel Analytics, que coleta dados de navegação anônimos e não usa cookies de rastreamento.",
   },
   {
     titulo: "Para que uso esses dados",
@@ -95,7 +95,7 @@ export const secoesDaPrivacidade: readonly SecaoLegal[] = [
   {
     titulo: "Cookies",
     texto:
-      "Este site não utiliza cookies de rastreamento. Para medir as visitas, ele usa o Vercel Analytics, que coleta dados de navegação anônimos e não usa cookies.",
+      "Para medir as visitas, o site usa o Vercel Analytics, que coleta dados de navegação anônimos e não usa cookies de rastreamento.",
   },
   {
     titulo: "Por quanto tempo guardo",
