@@ -15,10 +15,16 @@ export function Rodape() {
   return (
     <footer className="border-t border-linha px-[clamp(20px,4vw,48px)] py-9">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-5 text-sm leading-[normal] text-nevoa-escura">
-        <LogoComLink tamanho="rodape" />
-        <span>
-          © 2026 {site.marca} · {site.nome}
-        </span>
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+          <LogoComLink tamanho="rodape" />
+          <span
+            aria-hidden="true"
+            className="size-1 rounded-full bg-nevoa-escura/60"
+          />
+          <span>
+            © 2026 {site.marca} · {site.nome}
+          </span>
+        </div>
         <nav aria-label="Rodapé" className="flex flex-wrap gap-6">
           {redes.map((rede) => (
             <a
