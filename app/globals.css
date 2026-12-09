@@ -19,6 +19,7 @@
     --color-linha: var(--linha);
     --color-grade: var(--grade);
     --color-noir-elevado: var(--noir-elevado);
+    --color-linha-etapa: var(--linha-etapa);
     --color-luz: var(--luz);
     --color-feixe: var(--feixe);
     --color-feixe-suave: var(--feixe-suave);
@@ -85,6 +86,7 @@
     --linha: #1a1d22; /* divisórias entre seções */
     --grade: #1e2127; /* linhas das grades de cards */
     --noir-elevado: #111318; /* card de destaque sobre o noir */
+    --linha-etapa: #262a31; /* traço no topo das etapas do processo */
     --luz: #edeef0;
     --feixe: #5b8cff;
     --feixe-suave: #94b4ff;

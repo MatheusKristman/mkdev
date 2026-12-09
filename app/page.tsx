@@ -1,4 +1,5 @@
 import { Hero } from "@/components/site/hero"
+import { Processo } from "@/components/site/processo"
 import { Servicos } from "@/components/site/servicos"
 
 export default function Home() {
@@ -6,6 +7,7 @@ export default function Home() {
     <>
       <Hero />
       <Servicos />
+      <Processo />
     </>
   )
 }
