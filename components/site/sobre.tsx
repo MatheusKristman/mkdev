@@ -78,7 +78,7 @@ function Monograma() {
         <span>{site.nome}</span>
       </div>
       <div className="relative flex items-end justify-center gap-1.5">
-        <span className="font-serif text-[min(240px,52cqi)] leading-[0.8] font-normal tracking-[-0.03em] text-luz italic">
+        <span className="font-serif text-[min(240px,60cqi)] leading-[0.8] font-normal tracking-[-0.03em] text-luz italic">
           mk
         </span>
         <span className="mb-[18px] block h-1.5 w-14 shrink-0 bg-feixe shadow-[0_0_16px_var(--feixe),0_0_40px_var(--feixe)]" />

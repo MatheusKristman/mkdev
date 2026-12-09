@@ -1,4 +1,4 @@
-/** Texto de apresentação da seção Sobre. A foto fica na configuração do site. */
+/** Texto de apresentação da seção Sobre. */
 export const apresentacao =
   "Eu atuo criando sites e sistemas para empresas e profissionais que querem ser levados a sério na internet. Cuido de tudo: da parte que você vê na tela até o que funciona por trás dela, como cadastros, formulários e painéis de controle. Gosto de trabalhar perto de quem me contrata, explicar cada etapa de forma simples e entregar algo fácil de usar no dia a dia."
 
