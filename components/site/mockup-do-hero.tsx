@@ -9,9 +9,9 @@ import { Brilho } from "./brilho"
 
 
 /**
- * Três janelas de navegador com os Prints do hero: o 1º na central, com
- * cadeado e o seu domínio na barra, o 2º à direita e o 3º à esquerda, nas
- * laterais esmaecidas e rotacionadas, que somem abaixo de 760px.
+ * Três janelas de navegador com os Prints do hero: a central, com cadeado e o
+ * domínio do print na barra, e duas laterais esmaecidas e rotacionadas, que
+ * somem abaixo de 760px. A ordem dos prints está em `ConfiguracaoDoSite`.
  */
 export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   const [central, direita, esquerda] = prints
