@@ -10,7 +10,7 @@ const duracaoDaTroca = 800
 
 /**
  * O carrossel gira no desktop e no mobile (lá como crossfade), só sem
- * movimento reduzido. Com ele o passo fica parado.
+ * movimento reduzido. Com movimento reduzido o passo fica parado.
  */
 const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
 

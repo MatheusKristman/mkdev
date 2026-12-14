@@ -94,7 +94,9 @@ const estiloLateral = {
  * interpolar entre os estilos. No mobile as três ocupam a mesma célula do
  * grid, sem `left`, `top` nem `width` (ficam `auto`), e só a central é opaca.
  * Como nada disso interpola a partir de `auto`, cruzar o breakpoint ao
- * redimensionar não faz as janelas deslizarem.
+ * redimensionar não faz as janelas deslizarem. Indo para o desktop, as
+ * laterais aparecem e se assentam (rotação, brilho e moldura) em uma troca;
+ * indo para o mobile, esmaecem atrás da central.
  */
 const estilosDaJanela = {
   centro: {
@@ -106,9 +108,10 @@ const estilosDaJanela = {
     ...estiloLateral,
     janela: cn(
       estiloLateral.janela,
-      // No crossfade, a que sai fica opaca sob a que entra e só some no fim,
-      // para o fundo não aparecer no meio da troca.
-      "max-janelas:[transition-delay:var(--duracao-da-troca)]",
+      // A que sai do centro vai para a esquerda (`rotacaoDosPrints`). No
+      // crossfade ela fica opaca sob a que entra e some de uma vez no fim, para
+      // o fundo não aparecer no meio da troca.
+      "max-janelas:[transition-delay:var(--duracao-da-troca)] max-janelas:duration-0",
       "janelas:left-0 janelas:origin-right janelas:-rotate-[1.5deg]"
     ),
   },
