@@ -2,25 +2,24 @@ import { Lock } from "lucide-react"
 import Image from "next/image"
 import type { ReactNode } from "react"
 
-import type { ConfiguracaoDoSite, Imagem } from "@/content/site"
+import type { ConfiguracaoDoSite, PrintDoHero } from "@/content/site"
 import { cn } from "@/lib/utils"
 
 import { Brilho } from "./brilho"
 
 
 /**
- * Três janelas de navegador com os prints do hero: a central em destaque, com
- * cadeado e domínio na barra, e duas laterais esmaecidas e rotacionadas, que
- * somem abaixo de 760px.
+ * Três janelas de navegador com os Prints do hero: o 1º na central, com
+ * cadeado e o seu domínio na barra, o 2º à direita e o 3º à esquerda, nas
+ * laterais esmaecidas e rotacionadas, que somem abaixo de 760px.
  */
-export function MockupDoHero({
-  dominioDoMockup,
-  prints,
-}: ConfiguracaoDoSite["hero"]) {
+export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
+  const [central, direita, esquerda] = prints
+
   return (
     <div className="relative mx-auto mt-18 max-w-[1240px] janelas:h-[540px]">
-      <JanelaLateral lado="esquerda" print={prints.esquerda} />
-      <JanelaLateral lado="direita" print={prints.direita} />
+      <JanelaLateral lado="esquerda" print={esquerda} />
+      <JanelaLateral lado="direita" print={direita} />
 
       <Brilho className="top-10 z-1 h-[520px] w-[800px] [--fim:75%]" />
 
@@ -28,14 +27,10 @@ export function MockupDoHero({
         <BarraDaJanela tamanho="central">
           <span className="absolute left-1/2 flex h-[22px] max-w-[calc(100%-140px)] -translate-x-1/2 items-center gap-1.5 rounded-md bg-janela-endereco px-3.5 text-xs leading-[normal] font-normal text-nevoa">
             <Lock aria-hidden="true" className="size-2.5 shrink-0" strokeWidth={1.3} />
-            <span className="truncate">{dominioDoMockup}</span>
+            <span className="truncate">{central.dominio}</span>
           </span>
         </BarraDaJanela>
-        <Print
-          print={prints.central}
-          sizes="(max-width: 800px) 100vw, 760px"
-          preload
-        />
+        <Print print={central} preload />
       </div>
 
       {/*
@@ -62,7 +57,7 @@ function JanelaLateral({
   print,
 }: {
   lado: "esquerda" | "direita"
-  print: Imagem
+  print: PrintDoHero
 }) {
   return (
     <div
@@ -75,7 +70,7 @@ function JanelaLateral({
     >
       <div className="overflow-hidden rounded-[10px] border border-border bg-grafite shadow-[0_30px_80px_rgb(0_0_0/0.6)]">
         <BarraDaJanela tamanho="lateral" />
-        <Print print={print} sizes="560px" />
+        <Print print={print} />
       </div>
     </div>
   )
@@ -114,20 +109,18 @@ function BarraDaJanela({
   )
 }
 
-function Print({
-  print,
-  sizes,
-  preload,
-}: {
-  print: Imagem
-  sizes: string
-  preload?: boolean
-}) {
+/**
+ * Qualquer Print do hero pode ir para a janela central no carrossel, então
+ * todos usam o `sizes` dela, para nenhuma troca mostrar uma imagem borrada.
+ */
+const sizesDaJanelaCentral = "(max-width: 800px) 100vw, 760px"
+
+function Print({ print, preload }: { print: PrintDoHero; preload?: boolean }) {
   return (
     <Image
       src={print.src}
       alt={print.alt}
-      sizes={sizes}
+      sizes={sizesDaJanelaCentral}
       preload={preload}
       fetchPriority={preload ? "high" : undefined}
       placeholder="blur"

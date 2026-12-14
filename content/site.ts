@@ -1,8 +1,8 @@
 import type { StaticImageData } from "next/image"
 
-import heroDestaque from "./imagens/hero-destaque.png"
-import heroDireita from "./imagens/hero-direita.png"
-import heroEsquerda from "./imagens/hero-esquerda.png"
+import printDoHero1 from "./imagens/print-do-hero-1.png"
+import printDoHero2 from "./imagens/print-do-hero-2.png"
+import printDoHero3 from "./imagens/print-do-hero-3.png"
 
 /**
  * Configuração do site: o único lugar com os dados pessoais e configuráveis.
@@ -16,6 +16,12 @@ import heroEsquerda from "./imagens/hero-esquerda.png"
 export type Imagem = {
   src: StaticImageData
   alt: string
+}
+
+/** Uma das telas que se revezam nas janelas do mockup do hero. */
+export type PrintDoHero = Imagem & {
+  /** Domínio exibido na barra da janela central quando este print está nela. */
+  dominio: string
 }
 
 export type ConfiguracaoDoSite = {
@@ -39,13 +45,11 @@ export type ConfiguracaoDoSite = {
     github: string
   }
   hero: {
-    /** Domínio exibido na barra da janela central do mockup. */
-    dominioDoMockup: string
-    prints: {
-      central: Imagem
-      esquerda: Imagem
-      direita: Imagem
-    }
+    /**
+     * Os três Prints do hero, em ordem e independentes dos Projetos. O 1º abre
+     * na janela central, o 2º à direita e o 3º à esquerda.
+     */
+    prints: readonly [PrintDoHero, PrintDoHero, PrintDoHero]
   }
   termos: {
     /** Como o pagamento é dividido, no meio de uma frase da seção de pagamento. */
@@ -77,12 +81,23 @@ export const site: ConfiguracaoDoSite = {
     github: "https://github.com/MatheusKristman",
   },
   hero: {
-    dominioDoMockup: "mkdevsolutions.com.br",
-    prints: {
-      central: { src: heroDestaque, alt: "Tela inicial de um projeto entregue" },
-      esquerda: { src: heroEsquerda, alt: "Tela de um projeto entregue" },
-      direita: { src: heroDireita, alt: "Tela de outro projeto entregue" },
-    },
+    prints: [
+      {
+        src: printDoHero1,
+        alt: "Tela inicial de um projeto entregue",
+        dominio: "mkdevsolutions.com.br",
+      },
+      {
+        src: printDoHero2,
+        alt: "Tela de outro projeto entregue",
+        dominio: "mkdevsolutions.com.br",
+      },
+      {
+        src: printDoHero3,
+        alt: "Tela de um projeto entregue",
+        dominio: "mkdevsolutions.com.br",
+      },
+    ],
   },
   termos: {
     formaDePagamento: "50% na aprovação e o restante na entrega",
