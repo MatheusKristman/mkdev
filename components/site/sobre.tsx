@@ -61,8 +61,8 @@ export function Sobre() {
             >
               {expectativas.map((item) => (
                 <li
-                  {...peca}
                   key={item}
+                  {...peca}
                   className="flex items-center gap-3 text-base leading-[normal] font-normal"
                 >
                   <IconeDeCheck />
