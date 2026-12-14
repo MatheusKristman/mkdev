@@ -38,9 +38,15 @@ export function MockupDoHero({
         />
       </div>
 
+      {/*
+        Degradê que dissolve a base das janelas no fundo do hero. Desce 160px
+        além do contêiner, o vazamento da sombra da central (40px de
+        deslocamento + 120px de desfoque): segura o noir logo abaixo da borda,
+        onde a sombra é mais forte, e se desfaz junto com ela.
+      */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-3 h-20 bg-linear-to-b from-noir/0 to-noir to-92% janelas:h-40"
+        className="pointer-events-none absolute -bottom-40 left-1/2 z-3 h-60 w-screen -translate-x-1/2 bg-[linear-gradient(to_bottom,transparent,var(--color-noir)_calc(100%-170px),var(--color-noir)_calc(100%-100px),transparent)] janelas:h-80"
       />
     </div>
   )
