@@ -237,7 +237,8 @@
  * Entrada das peças da página inicial (`EntradaDasPecas`). O estado escondido
  * só vale com a marca `data-entrada="ativa"` no <html>, posta pelo JS quando
  * ele vai animar: sem JS, o HTML do servidor mostra tudo. Só `opacity` e
- * `translate` mudam. Com movimento reduzido, nada disso se aplica.
+ * `translate` mudam. Com movimento reduzido, nada disso se aplica. Fica fora
+ * de `@layer` para vencer as utilities das peças.
  */
 @media (prefers-reduced-motion: no-preference) {
   html[data-entrada="ativa"] [data-peca]:not([data-peca-estado]) {

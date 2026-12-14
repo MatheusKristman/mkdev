@@ -1,17 +1,18 @@
 /**
  * Marca no `<html>` que liga o estado escondido das peças (ver `globals.css`):
  * - `ativa`: as peças sem estado ficam escondidas, esperando entrar na tela;
- * - `rolado`: a página abriu já rolada; nada fica escondido até o observer
+ * - `rolada`: a página abriu já rolada; nada fica escondido até o observer
  *   separar o que já está à vista (pronto) do que ainda vai entrar;
  * - `desligada`: o JS não assumiu a tempo; tudo fica visível nesta abertura.
  * Sem a marca (sem JS, movimento reduzido, outras páginas), nada se esconde.
  */
 export const atributoDaEntrada = "data-entrada"
 
-export type MarcaDaEntrada = "ativa" | "rolado" | "desligada"
+export type MarcaDaEntrada = "ativa" | "rolada" | "desligada"
 
 /** Atributo que marca uma peça. As seções o espalham com `{...peca}`. */
-export const peca = { "data-peca": "" } as const
+export const atributoDaPeca = "data-peca"
+export const peca = { [atributoDaPeca]: "" } as const
 
 /** Estado de uma peça, aplicado pelo componente client. */
 export const atributoDoEstado = "data-peca-estado"
@@ -20,10 +21,13 @@ export const atributoDoEstado = "data-peca-estado"
  * Tempo máximo que o conteúdo fica escondido esperando o JS. Se o componente
  * client não assumir até lá (JS falhou ou demorou demais), tudo aparece.
  */
-const esperaPeloJs = 5000
+const esperaPeloJsEmMs = 5000
 
-/** Nome global do timer do script, para o componente client cancelá-lo. */
-export const timerDaEntrada = "__esperaDaEntrada"
+/**
+ * Nome da propriedade global com o timer do script, para o componente client
+ * cancelá-lo.
+ */
+export const chaveDoTimerDaEntrada = "__esperaDaEntrada"
 
 /**
  * Roda no `<head>`, antes da primeira pintura, e só faz algo na página
@@ -34,7 +38,7 @@ export const timerDaEntrada = "__esperaDaEntrada"
 export const scriptDaEntrada = `(function(){try{
 if(location.pathname!=="/"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var h=document.documentElement,n=performance.getEntriesByType("navigation")[0];
-if(location.hash||(n&&n.type!=="navigate")){h.setAttribute("${atributoDaEntrada}","rolado");return}
+if(location.hash||(n&&n.type!=="navigate")){h.setAttribute("${atributoDaEntrada}","rolada");return}
 h.setAttribute("${atributoDaEntrada}","ativa");
-window.${timerDaEntrada}=setTimeout(function(){h.setAttribute("${atributoDaEntrada}","desligada")},${esperaPeloJs});
+window.${chaveDoTimerDaEntrada}=setTimeout(function(){h.setAttribute("${atributoDaEntrada}","desligada")},${esperaPeloJsEmMs});
 }catch(e){}})()`

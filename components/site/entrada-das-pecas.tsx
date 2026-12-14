@@ -5,14 +5,15 @@ import { useLayoutEffect } from "react"
 import { apresentarLote, type Carregamento } from "./apresentacao-do-lote"
 import {
   atributoDaEntrada,
+  atributoDaPeca,
   atributoDoEstado,
-  timerDaEntrada,
+  chaveDoTimerDaEntrada,
   type MarcaDaEntrada,
 } from "./marca-da-entrada"
 
 declare global {
   interface Window {
-    [timerDaEntrada]?: number
+    [chaveDoTimerDaEntrada]?: number
   }
 }
 
@@ -20,7 +21,7 @@ declare global {
 const fracaoVisivel = 0.15
 
 /** Tempo sem rolagem para considerar que a página assentou. */
-const assentamento = 150
+const assentamentoEmMs = 150
 
 /**
  * Faz as peças da página inicial (os elementos com `{...peca}`) aparecerem
@@ -33,18 +34,18 @@ export function EntradaDasPecas() {
   // sem mostrar as peças e escondê-las em seguida.
   useLayoutEffect(() => {
     const html = document.documentElement
-    window.clearTimeout(window[timerDaEntrada])
+    window.clearTimeout(window[chaveDoTimerDaEntrada])
 
     const marca = html.getAttribute(atributoDaEntrada) as MarcaDaEntrada | null
     if (marca === "desligada") return
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     // Sem marca, é uma navegação no cliente (o script do <head> só roda na
-    // abertura do documento): o Next leva ao topo, salvo com âncora ou
-    // restauração de rolagem.
+    // abertura do documento): sem âncora, o Next leva ao topo. A rolagem dele
+    // roda depois deste efeito, então o `scrollY` daqui ainda pode ser o da
+    // página anterior e não serve para decidir.
     const carregamento: Carregamento =
-      marca === "ativa" ||
-      (marca === null && !location.hash && window.scrollY === 0)
+      marca === "ativa" || (marca === null && !location.hash)
         ? "topo"
         : "rolado"
     if (carregamento === "topo") html.setAttribute(atributoDaEntrada, "ativa")
@@ -54,7 +55,7 @@ export function EntradaDasPecas() {
         const lote = entradas
           .filter((entrada) => entrada.isIntersecting)
           .map((entrada) => entrada.target as HTMLElement)
-        apresentar(lote, carregamento, false)
+        apresentar(lote, carregamento, { aVistaNoCarregamento: false })
         for (const elemento of lote) observador.unobserve(elemento)
       },
       { threshold: fracaoVisivel }
@@ -77,7 +78,7 @@ export function EntradaDasPecas() {
               elemento.getBoundingClientRect().top < window.innerHeight
           ),
           carregamento,
-          true
+          { aVistaNoCarregamento: true }
         )
         html.setAttribute(atributoDaEntrada, "ativa")
         observarPendentes()
@@ -99,7 +100,7 @@ export function EntradaDasPecas() {
 function pecasPendentes() {
   return [
     ...document.querySelectorAll<HTMLElement>(
-      `[data-peca]:not([${atributoDoEstado}])`
+      `[${atributoDaPeca}]:not([${atributoDoEstado}])`
     ),
   ]
 }
@@ -111,7 +112,7 @@ function pecasPendentes() {
 function apresentar(
   lote: HTMLElement[],
   carregamento: Carregamento,
-  aVistaNoCarregamento: boolean
+  { aVistaNoCarregamento }: { aVistaNoCarregamento: boolean }
 ) {
   const ordenado = [...lote].sort(naOrdemDoDocumento)
   const apresentacoes = apresentarLote(
@@ -134,18 +135,18 @@ function apresentar(
 }
 
 /**
- * Chama `callback` quando a página passa `assentamento` ms sem rolar.
+ * Chama `callback` quando a página passa `assentamentoEmMs` sem rolar.
  * Devolve uma função que cancela a espera.
  */
 function quandoARolagemAssentar(callback: () => void) {
-  let timer = window.setTimeout(assentou, assentamento)
+  let timer = window.setTimeout(assentou, assentamentoEmMs)
   function assentou() {
     window.removeEventListener("scroll", adiar)
     callback()
   }
   function adiar() {
     window.clearTimeout(timer)
-    timer = window.setTimeout(assentou, assentamento)
+    timer = window.setTimeout(assentou, assentamentoEmMs)
   }
   window.addEventListener("scroll", adiar, { passive: true })
   return () => {
