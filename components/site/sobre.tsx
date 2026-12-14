@@ -9,8 +9,9 @@ const estiloDoRotulo =
 
 /**
  * Seção "04 — Sobre": monograma, apresentação e a lista "O que você pode esperar".
- * Peças da entrada, na ordem do documento: monograma (junto com o rótulo, que
- * vem logo depois), título, apresentação, "O que você pode esperar" e cada item.
+ * Peças da entrada, na ordem do documento: o conteúdo do monograma e, logo em
+ * seguida, o rótulo "04 — Sobre"; depois o título, a apresentação, "O que você
+ * pode esperar" e cada item.
  */
 export function Sobre() {
   return (

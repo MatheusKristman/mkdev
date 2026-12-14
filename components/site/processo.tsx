@@ -21,11 +21,12 @@ export function Processo() {
 
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-x-8 gap-y-10">
           {etapas.map((etapa, indice) => (
-            /*
-             * A linha de cima fica parada no `<li>`; a peça é o conteúdo da
-             * etapa, com o traço aceso da primeira, que se sobrepõe à linha.
-             */
             <li key={etapa.titulo} className="border-t border-linha-etapa">
+              {/*
+                * A linha de cima fica parada no `<li>`; a peça é o conteúdo
+                * da etapa, com o traço aceso da primeira, que se sobrepõe à
+                * linha.
+                */}
               <div {...peca} className="relative flex flex-col gap-3.5 pt-6">
                 {indice === 0 && (
                   <span
