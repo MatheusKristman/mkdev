@@ -27,9 +27,10 @@ const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
  * `alvo` sai da viewport, a aba fica oculta ou a mídia deixa de valer, e
  * retoma com o tempo que faltava.
  *
- * A entrada é de CSS e começa na primeira pintura, antes deste efeito rodar,
- * então em vez de repetir a duração dela aqui o hook espera as animações de
- * entrada que estão rodando em `alvo` ao montar. Se a hidratação chega depois
+ * A entrada é de CSS e existe desde a primeira pintura (com atraso, para
+ * começar junto com o CTA do Hero), antes deste efeito rodar, então em vez de
+ * repetir a duração e o atraso dela aqui o hook espera as animações de
+ * entrada que estão em `alvo` ao montar. Se a hidratação chega depois
  * do fim da entrada, não há o que esperar e os 4s contam da montagem.
  */
 export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {

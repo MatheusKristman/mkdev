@@ -8,7 +8,12 @@ import { estiloDoCtaPrincipal } from "./estilo-do-cta"
 import { MockupDoHero } from "./mockup-do-hero"
 import { linkDeContato } from "./navegacao"
 
-/** Topo da página inicial: selo, título, chamada, CTA e o mockup com os prints. */
+/**
+ * Topo da página inicial: selo, título, chamada, CTA e o mockup com os prints.
+ * Ao abrir a página, selo, título, subtítulo e CTA entram em cascata só com
+ * CSS (`--animate-entrada-do-hero` em globals.css), e o mockup junto com o
+ * CTA. O Brilho e a linha de baixo ficam parados.
+ */
 export function Hero() {
   return (
     <section
@@ -18,7 +23,7 @@ export function Hero() {
       <Brilho className="top-[-280px] h-[760px] w-[1100px]" />
 
       <div className="relative z-2 mx-auto flex max-w-[1200px] flex-col items-center gap-7 text-center">
-        <p className="flex items-center gap-2.5 text-sm leading-[normal] font-normal text-nevoa-clara">
+        <p className="flex items-center gap-2.5 motion-safe:animate-entrada-do-hero text-sm leading-[normal] font-normal text-nevoa-clara">
           <span
             aria-hidden="true"
             className="size-[7px] rounded-full bg-feixe shadow-[0_0_10px_var(--feixe)]"
@@ -28,7 +33,7 @@ export function Hero() {
 
         <h1
           id="hero-titulo"
-          className="text-[clamp(48px,7vw,104px)] leading-[0.98] font-light tracking-[-0.045em] text-balance"
+          className="[--posicao-no-hero:1] motion-safe:animate-entrada-do-hero text-[clamp(48px,7vw,104px)] leading-[0.98] font-light tracking-[-0.045em] text-balance"
         >
           {chamadaDoHero.inicio}
           <em className="block font-serif font-normal tracking-[-0.015em] text-feixe-suave italic [text-shadow:0_0_40px_var(--feixe-brilho)]">
@@ -36,11 +41,11 @@ export function Hero() {
           </em>
         </h1>
 
-        <p className="max-w-[560px] text-lg leading-[1.6] font-normal text-pretty text-nevoa">
+        <p className="[--posicao-no-hero:2] motion-safe:animate-entrada-do-hero max-w-[560px] text-lg leading-[1.6] font-normal text-pretty text-nevoa">
           {subtituloDoHero}
         </p>
 
-        <div className="pt-2">
+        <div className="[--posicao-no-hero:var(--posicao-do-cta-no-hero)] motion-safe:animate-entrada-do-hero pt-2">
           <a
             href={linkDeContato.href}
             target="_blank"

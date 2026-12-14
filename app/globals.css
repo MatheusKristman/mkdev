@@ -18,15 +18,27 @@
       }
     }
     /*
-     * Entrada do mockup do hero, na primeira pintura: a central sobe e
+     * Entrada do texto do Hero ao abrir a página, em CSS puro, sem esperar o
+     * JS: o mesmo movimento das peças, em cascata pela `--posicao-no-hero` de
+     * cada um. `backwards` segura cada peça invisível enquanto espera a vez.
+     */
+    --animate-entrada-do-hero: entrada-da-peca var(--duracao-da-entrada-da-peca) var(--curva-da-entrada-da-peca) calc(var(--posicao-no-hero, 0) * var(--intervalo-da-cascata)) backwards;
+    @keyframes entrada-da-peca {
+      from {
+        opacity: 0;
+        translate: 0 var(--deslocamento-da-entrada-da-peca);
+      }
+    }
+    /*
+     * Entrada do mockup do hero, junto com a do CTA: a central sobe e
      * aparece, depois as laterais saem de trás dela. Só o estado inicial é
-     * declarado; o final é o estilo da posição. `backwards` segura as laterais
-     * invisíveis enquanto esperam a central; sem `forwards`, nada fica preso
+     * declarado; o final é o estilo da posição. `backwards` segura as janelas
+     * invisíveis enquanto esperam a vez; sem `forwards`, nada fica preso
      * por cima das transições do carrossel depois que a entrada termina.
      */
-    --animate-entrada-da-central: entrada-da-central var(--duracao-da-entrada-central) ease-out backwards;
-    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) var(--duracao-da-entrada-central) backwards;
-    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-central: entrada-da-central var(--duracao-da-entrada-central) ease-out var(--inicio-da-entrada-do-cta) backwards;
+    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) calc(var(--inicio-da-entrada-do-cta) + var(--duracao-da-entrada-central)) backwards;
+    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) calc(var(--inicio-da-entrada-do-cta) + var(--duracao-da-entrada-central)) backwards;
     @keyframes entrada-da-central {
       from {
         opacity: 0;
@@ -151,6 +163,18 @@
     --deslocamento-da-entrada-da-peca: 18px;
     --curva-da-entrada-da-peca: cubic-bezier(0.16, 1, 0.3, 1);
     --intervalo-da-cascata: 90ms;
+    /*
+     * Sequência do Hero ao abrir a página: selo, título, subtítulo e CTA
+     * (`--animate-entrada-do-hero`). O mockup começa junto com o CTA, e a
+     * sequência de texto termina quando o CTA assenta.
+     */
+    --posicao-do-cta-no-hero: 3;
+    --inicio-da-entrada-do-cta: calc(
+      var(--posicao-do-cta-no-hero) * var(--intervalo-da-cascata)
+    );
+    --fim-da-sequencia-do-hero: calc(
+      var(--inicio-da-entrada-do-cta) + var(--duracao-da-entrada-da-peca)
+    );
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;
