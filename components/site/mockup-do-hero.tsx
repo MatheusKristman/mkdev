@@ -17,7 +17,7 @@ import { type PosicaoDoPrint, rotacaoDosPrints } from "./rotacao-dos-prints"
  * desktop as laterais ficam esmaecidas e rotacionadas. Abaixo de 760px as
  * três ficam empilhadas no mesmo lugar e só a central aparece, então a troca
  * vira um crossfade. A ordem inicial dos prints está em `ConfiguracaoDoSite`.
- * Ao abrir a página as janelas entram só com CSS, junto com o CTA do Hero e
+ * Ao abrir a página as janelas entram só com CSS, junto com o CTA do hero e
  * sem esperar a hidratação, e o carrossel só começa a contar depois que a
  * entrada termina.
  */

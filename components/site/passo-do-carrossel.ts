@@ -28,7 +28,7 @@ const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
  * retoma com o tempo que faltava.
  *
  * A entrada é de CSS e existe desde a primeira pintura (com atraso, para
- * começar junto com o CTA do Hero), antes deste efeito rodar, então em vez de
+ * começar junto com o CTA do hero), antes deste efeito rodar, então em vez de
  * repetir a duração e o atraso dela aqui o hook espera as animações de
  * entrada que estão em `alvo` ao montar. Se a hidratação chega depois
  * do fim da entrada, não há o que esperar e os 4s contam da montagem.
