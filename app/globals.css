@@ -17,6 +17,38 @@
         opacity: 0;
       }
     }
+    /*
+     * Entrada do mockup do hero, na primeira pintura: a central sobe e
+     * aparece, depois as laterais saem de trás dela. Só o estado inicial é
+     * declarado; o final é o estilo da posição. `backwards` segura as laterais
+     * invisíveis enquanto esperam a central; sem `forwards`, nada fica preso
+     * por cima das transições do carrossel depois que a entrada termina.
+     */
+    --animate-entrada-da-central: entrada-da-central var(--duracao-da-entrada-central) ease-out backwards;
+    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) ease-out var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) ease-out var(--duracao-da-entrada-central) backwards;
+    @keyframes entrada-da-central {
+      from {
+        opacity: 0;
+        translate: 0 24px;
+      }
+    }
+    /*
+     * 60% da largura da lateral leva o meio dela para trás da central em
+     * qualquer largura do desktop.
+     */
+    @keyframes entrada-da-esquerda {
+      from {
+        opacity: 0;
+        translate: 60% 0;
+      }
+    }
+    @keyframes entrada-da-direita {
+      from {
+        opacity: 0;
+        translate: -60% 0;
+      }
+    }
     --font-heading: var(--font-sans);
     --font-sans: var(--font-inter-tight), system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), Georgia, serif;
@@ -95,6 +127,13 @@
      * `duracaoDaTroca` em components/site/passo-do-carrossel.ts.
      */
     --duracao-da-troca: 800ms;
+    /*
+     * Entrada do mockup do hero: a central, depois as laterais. O carrossel
+     * espera as animações terminarem (`usePassoDoCarrossel`), então essas
+     * durações não precisam ser repetidas no JS.
+     */
+    --duracao-da-entrada-central: 700ms;
+    --duracao-da-entrada-lateral: 600ms;
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;

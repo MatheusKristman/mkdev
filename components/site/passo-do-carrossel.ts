@@ -16,9 +16,14 @@ const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
 
 /**
  * Passo atual do carrossel do mockup do hero. Começa em 0, avança 4s depois
- * de montar e depois a cada 4s de pausa mais a troca. Para quando `alvo` sai
- * da viewport, a aba fica oculta ou a mídia deixa de valer, e retoma com o
- * tempo que faltava.
+ * do fim da entrada e depois a cada 4s de pausa mais a troca. Para quando
+ * `alvo` sai da viewport, a aba fica oculta ou a mídia deixa de valer, e
+ * retoma com o tempo que faltava.
+ *
+ * A entrada é de CSS e começa na primeira pintura, antes deste efeito rodar,
+ * então em vez de repetir a duração dela aqui o hook espera as animações que
+ * estão rodando em `alvo` ao montar. Se a hidratação chega depois do fim da
+ * entrada, não há o que esperar e os 4s contam da montagem.
  */
 export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
   const [passo, setPasso] = useState(0)
@@ -32,6 +37,8 @@ export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
     let restante = pausaNoCentro
     let agendadoEm = 0
     let timer: ReturnType<typeof setTimeout> | undefined
+    let entradaTerminou = false
+    let desmontado = false
 
     function agendar() {
       if (timer !== undefined) return
@@ -54,7 +61,8 @@ export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
     }
 
     function atualizar() {
-      if (naViewport && !document.hidden && midia.matches) agendar()
+      if (entradaTerminou && naViewport && !document.hidden && midia.matches)
+        agendar()
       else parar()
     }
 
@@ -66,7 +74,18 @@ export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
     document.addEventListener("visibilitychange", atualizar)
     midia.addEventListener("change", atualizar)
 
+    // `allSettled`: uma animação cancelada (a mídia mudou no meio) também
+    // libera o carrossel.
+    Promise.allSettled(
+      elemento.getAnimations({ subtree: true }).map((animacao) => animacao.finished)
+    ).then(() => {
+      if (desmontado) return
+      entradaTerminou = true
+      atualizar()
+    })
+
     return () => {
+      desmontado = true
       observador.disconnect()
       document.removeEventListener("visibilitychange", atualizar)
       midia.removeEventListener("change", atualizar)

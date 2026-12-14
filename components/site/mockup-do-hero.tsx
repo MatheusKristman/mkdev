@@ -17,6 +17,8 @@ import { type PosicaoDoPrint, rotacaoDosPrints } from "./rotacao-dos-prints"
  * desktop as laterais ficam esmaecidas e rotacionadas. Abaixo de 760px as
  * três ficam empilhadas no mesmo lugar e só a central aparece, então a troca
  * vira um crossfade. A ordem inicial dos prints está em `ConfiguracaoDoSite`.
+ * Ao abrir a página as janelas entram só com CSS, antes da hidratação, e o
+ * carrossel só começa a contar depois que a entrada termina.
  */
 export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   const mockup = useRef<HTMLDivElement>(null)
@@ -31,6 +33,7 @@ export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
           print={print}
           posicao={posicoes[indice]}
           voltandoComFade={voltandoComFade === indice}
+          naEntrada={passo === 0}
           preload={indice === 0}
         />
       ))}
@@ -101,11 +104,13 @@ const estiloLateral = {
 const estilosDaJanela = {
   centro: {
     ...estiloCentral,
+    entrada: "motion-safe:animate-entrada-da-central",
     janela:
       "z-2 janelas:top-0 janelas:left-[calc(50%-min(760px,100%)/2)] janelas:w-[min(760px,100%)] janelas:rotate-0 janelas:brightness-100",
   },
   esquerda: {
     ...estiloLateral,
+    entrada: "motion-safe:janelas:animate-entrada-da-esquerda",
     janela: cn(
       estiloLateral.janela,
       // A que sai do centro vai para a esquerda (`rotacaoDosPrints`). No
@@ -117,6 +122,7 @@ const estilosDaJanela = {
   },
   direita: {
     ...estiloLateral,
+    entrada: "motion-safe:janelas:animate-entrada-da-direita",
     janela: cn(
       estiloLateral.janela,
       "janelas:left-[calc(100%-min(46%,560px))] janelas:origin-left janelas:rotate-[1.5deg]"
@@ -132,11 +138,14 @@ function Janela({
   print,
   posicao,
   voltandoComFade,
+  naEntrada,
   preload,
 }: {
   print: PrintDoHero
   posicao: PosicaoDoPrint
   voltandoComFade: boolean
+  /** Passo 0: a janela faz a entrada da sua posição (globals.css). */
+  naEntrada: boolean
   preload: boolean
 }) {
   const estilo = estilosDaJanela[posicao]
@@ -155,6 +164,10 @@ function Janela({
         voltandoComFade
           ? "animate-volta-com-fade duration-0 [transition-delay:calc(var(--duracao-da-troca)/2)] motion-reduce:transition-none motion-reduce:animate-none"
           : troca,
+        // Só no passo 0: preso à posição, a janela que chega ao centro
+        // repetiria a entrada. Sai antes do primeiro avanço, já terminada, e
+        // por isso não deixa salto. No mobile as laterais não entram.
+        naEntrada && estilo.entrada,
         estilo.janela
       )}
     >
