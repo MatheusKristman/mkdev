@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google"
 
 import { Header } from "@/components/site/header"
+import { scriptDaEntrada } from "@/components/site/marca-da-entrada"
 import { Rodape } from "@/components/site/rodape"
 import { Toaster } from "@/components/ui/sonner"
 import { site } from "@/content/site"
@@ -59,7 +60,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Faz o Next desligar a rolagem suave nas trocas de página.
       data-scroll-behavior="smooth"
       className={`dark ${interTight.variable} ${instrumentSerif.variable} ${geistMono.variable} antialiased`}
+      // O script da entrada marca o <html> antes da hidratação.
+      suppressHydrationWarning
     >
+      <head>
+        {/*
+         * Antes da primeira pintura: na página inicial, decide se as peças
+         * começam escondidas para a entrada. Fica no layout, que não
+         * re-renderiza nas navegações no cliente.
+         */}
+        <script dangerouslySetInnerHTML={{ __html: scriptDaEntrada }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <Header />
         <main className="flex-1">{children}</main>

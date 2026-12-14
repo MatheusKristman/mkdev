@@ -142,6 +142,15 @@
      * assentarem suavemente.
      */
     --curva-da-entrada-lateral: cubic-bezier(0.33, 0, 0.2, 1);
+    /*
+     * Entrada das peças da página inicial conforme a rolagem: fade e subida
+     * curta, com uma desaceleração longa (estilo "ease-out expo"). Peças que
+     * entram juntas fazem cascata, separadas por `--intervalo-da-cascata`.
+     */
+    --duracao-da-entrada-da-peca: 700ms;
+    --deslocamento-da-entrada-da-peca: 18px;
+    --curva-da-entrada-da-peca: cubic-bezier(0.16, 1, 0.3, 1);
+    --intervalo-da-cascata: 90ms;
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;
@@ -222,5 +231,25 @@
     html {
       scroll-behavior: smooth;
     }
+  }
+}
+/*
+ * Entrada das peças da página inicial (`EntradaDasPecas`). O estado escondido
+ * só vale com a marca `data-entrada="ativa"` no <html>, posta pelo JS quando
+ * ele vai animar: sem JS, o HTML do servidor mostra tudo. Só `opacity` e
+ * `translate` mudam. Com movimento reduzido, nada disso se aplica.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-entrada="ativa"] [data-peca]:not([data-peca-estado]) {
+    opacity: 0;
+    translate: 0 var(--deslocamento-da-entrada-da-peca);
+  }
+  [data-peca-estado="entrando"] {
+    transition-property: opacity, translate;
+    transition-duration: var(--duracao-da-entrada-da-peca);
+    transition-timing-function: var(--curva-da-entrada-da-peca);
+    transition-delay: calc(
+      var(--posicao-na-cascata, 0) * var(--intervalo-da-cascata)
+    );
   }
 }

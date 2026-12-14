@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { Contato } from "@/components/site/contato"
+import { EntradaDasPecas } from "@/components/site/entrada-das-pecas"
 import { Hero } from "@/components/site/hero"
 import { Processo } from "@/components/site/processo"
 import { Projetos } from "@/components/site/projetos"
@@ -23,6 +24,7 @@ export default function Home() {
       <Processo />
       <Sobre />
       <Contato />
+      <EntradaDasPecas />
     </>
   )
 }
