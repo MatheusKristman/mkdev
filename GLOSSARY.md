@@ -16,6 +16,10 @@ _Evite_: Trabalho, case, job
 O **Projeto** que ganha posição principal na seção de projetos, quando há três ou mais **Projetos**.
 _Evite_: Projeto principal, featured
 
+**Print do hero**:
+Uma das três telas, cada uma com o seu domínio, que se revezam nas janelas do mockup do hero; é independente dos **Projetos**.
+_Evite_: Projeto do hero, destaque do hero
+
 **Mensagem**:
 O que o visitante envia pelo formulário de contato (nome, e-mail, WhatsApp opcional, **Serviço** procurado e o texto sobre o projeto), entregue por e-mail ao Matheus.
 _Evite_: Lead, pedido, contato (como nome para esse conteúdo)

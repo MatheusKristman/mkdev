@@ -43,3 +43,7 @@ Rótulos padrão (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-hu
 ### Domain docs
 
 Single-context: `GLOSSARY.md` e `docs/adr/` na raiz (criados sob demanda). See `docs/agents/domain.md`.
+
+### Implementação
+
+Implementar somente quando eu explicitamente falar para implementar ou usar a skill `/implement`.
