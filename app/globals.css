@@ -22,11 +22,13 @@
      * aparece, depois as laterais saem de trás dela. Só o estado inicial é
      * declarado; o final é o estilo da posição. `backwards` segura as laterais
      * invisíveis enquanto esperam a central; sem `forwards`, nada fica preso
-     * por cima das transições do carrossel depois que a entrada termina.
+     * por cima das transições do carrossel depois que a entrada termina. As
+     * laterais usam `ease-in-out`, como as trocas do carrossel: com `ease-out`
+     * o deslizamento partia rápido demais e parecia duro.
      */
     --animate-entrada-da-central: entrada-da-central var(--duracao-da-entrada-central) ease-out backwards;
-    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) ease-out var(--duracao-da-entrada-central) backwards;
-    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) ease-out var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) ease-in-out var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) ease-in-out var(--duracao-da-entrada-central) backwards;
     @keyframes entrada-da-central {
       from {
         opacity: 0;
