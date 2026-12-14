@@ -22,13 +22,11 @@
      * aparece, depois as laterais saem de trás dela. Só o estado inicial é
      * declarado; o final é o estilo da posição. `backwards` segura as laterais
      * invisíveis enquanto esperam a central; sem `forwards`, nada fica preso
-     * por cima das transições do carrossel depois que a entrada termina. As
-     * laterais usam `ease-in-out`, como as trocas do carrossel: `ease-out`
-     * faria o deslizamento partir rápido demais e parecer duro.
+     * por cima das transições do carrossel depois que a entrada termina.
      */
     --animate-entrada-da-central: entrada-da-central var(--duracao-da-entrada-central) ease-out backwards;
-    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) ease-in-out var(--duracao-da-entrada-central) backwards;
-    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) ease-in-out var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-esquerda: entrada-da-esquerda var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) var(--duracao-da-entrada-central) backwards;
+    --animate-entrada-da-direita: entrada-da-direita var(--duracao-da-entrada-lateral) var(--curva-da-entrada-lateral) var(--duracao-da-entrada-central) backwards;
     @keyframes entrada-da-central {
       from {
         opacity: 0;
@@ -135,7 +133,14 @@
      * durações não precisam ser repetidas no JS.
      */
     --duracao-da-entrada-central: 700ms;
-    --duracao-da-entrada-lateral: 600ms;
+    --duracao-da-entrada-lateral: 1200ms;
+    /*
+     * As laterais percorrem 60% da própria largura: em pouco tempo, ou com uma
+     * curva que chega rápido ao fim, o deslizamento fica brusco. Esta parte
+     * devagar, como um `ease-in-out`, e gasta a maior parte do tempo
+     * desacelerando, para as janelas assentarem suavemente.
+     */
+    --curva-da-entrada-lateral: cubic-bezier(0.45, 0, 0.15, 1);
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;
