@@ -19,7 +19,8 @@ declare global {
 
 /**
  * A peça dispara quando passa de uma linha a 25% da altura da tela, contando
- * de baixo: assim ela anima mais à vista, e não rente à borda de baixo.
+ * de baixo: assim ela anima mais à vista, e não rente à borda de baixo. Na
+ * abertura no topo, o que já está na primeira tela entra sem esperar a linha.
  */
 const linhaDeDisparo = "0px 0px -25% 0px"
 
@@ -65,13 +66,8 @@ export function EntradaDasPecas() {
     }
     const observador = new IntersectionObserver(
       (entradas) => {
-        disparar(
-          entradas
-            .filter((entrada) => entrada.isIntersecting)
-            .map((entrada) => entrada.target as HTMLElement)
-            // Pode já ter disparado pelo fim da página.
-            .filter(estaPendente)
-        )
+        // A peça pode já ter disparado pelo fim da página.
+        disparar(pecasQueEntraram(entradas).filter(estaPendente))
       },
       { rootMargin: linhaDeDisparo }
     )
@@ -94,7 +90,18 @@ export function EntradaDasPecas() {
 
     let cancelarEspera = () => {}
     if (carregamento === "topo") {
-      observarPendentes()
+      // Aberta no topo: o que já está na primeira tela entra junto, em
+      // cascata, sem esperar a linha de disparo, para não deixar buraco. Um
+      // observer de uma passada só mede isso: a primeira resposta dele já
+      // vem com a rolagem real, mesmo numa navegação no cliente, em que o
+      // Next só leva ao topo depois deste efeito.
+      const primeiraTela = new IntersectionObserver((entradas) => {
+        primeiraTela.disconnect()
+        disparar(pecasQueEntraram(entradas))
+        observarPendentes()
+      })
+      for (const elemento of pecasPendentes()) primeiraTela.observe(elemento)
+      cancelarEspera = () => primeiraTela.disconnect()
     } else {
       // Aberta já rolada: espera a rolagem assentar (a ida até a âncora pode
       // ser suave), mostra pronto o que está à vista ou acima e só então
@@ -121,6 +128,12 @@ export function EntradaDasPecas() {
   }, [])
 
   return null
+}
+
+function pecasQueEntraram(entradas: IntersectionObserverEntry[]) {
+  return entradas
+    .filter((entrada) => entrada.isIntersecting)
+    .map((entrada) => entrada.target as HTMLElement)
 }
 
 /** A peça está à vista ou acima da tela. */
