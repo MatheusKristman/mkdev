@@ -55,6 +55,7 @@ export function Hero() {
 
       <MockupDoHero {...site.hero} />
 
+      {/* z-4: acima do degradê do mockup (z-3), que desce até aqui. */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 z-4 h-px bg-linear-to-r from-transparent via-feixe to-transparent"

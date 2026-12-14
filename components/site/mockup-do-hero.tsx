@@ -40,13 +40,18 @@ export function MockupDoHero({
 
       {/*
         Degradê que dissolve a base das janelas no fundo do hero. Desce 160px
-        além do contêiner, o vazamento da sombra da central (40px de
-        deslocamento + 120px de desfoque): segura o noir logo abaixo da borda,
-        onde a sombra é mais forte, e se desfaz junto com ela.
+        além do contêiner, o pior caso do vazamento da sombra da central (40px
+        de deslocamento + 120px de desfoque), que vale quando a janela encosta
+        na borda, como no mobile. O noir fica cheio de 10px acima da borda
+        (170px antes do fim) até 60px abaixo dela (100px antes do fim), onde a
+        sombra é mais forte, e depois se desfaz junto com ela. A parte de cima
+        (h-60/h-80 menos 160px) é a mesma de antes sobre as janelas. Ocupa a
+        largura da viewport para as bordas laterais não recortarem o Brilho;
+        quem corta o excesso é o overflow-x-clip do Hero.
       */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-1/2 z-3 h-60 w-screen -translate-x-1/2 bg-[linear-gradient(to_bottom,transparent,var(--color-noir)_calc(100%-170px),var(--color-noir)_calc(100%-100px),transparent)] janelas:h-80"
+        className="pointer-events-none absolute -bottom-40 left-1/2 z-3 h-60 w-screen -translate-x-1/2 bg-[linear-gradient(to_bottom,transparent,var(--noir)_calc(100%-170px),var(--noir)_calc(100%-100px),transparent)] janelas:h-80"
       />
     </div>
   )
