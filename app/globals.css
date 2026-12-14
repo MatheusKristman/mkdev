@@ -135,12 +135,13 @@
     --duracao-da-entrada-central: 700ms;
     --duracao-da-entrada-lateral: 1200ms;
     /*
-     * As laterais percorrem 60% da própria largura: em pouco tempo, ou com uma
-     * curva que chega rápido ao fim, o deslizamento fica brusco. Esta parte
-     * devagar, como um `ease-in-out`, e gasta a maior parte do tempo
-     * desacelerando, para as janelas assentarem suavemente.
+     * As laterais percorrem um trecho longo (os keyframes `entrada-da-*`):
+     * em pouco tempo, ou com uma curva de pico concentrado, o deslizamento
+     * fica brusco. Esta parte devagar, como um `ease-in-out`, espalha a
+     * velocidade pelo meio e gasta o fim desacelerando, para as janelas
+     * assentarem suavemente.
      */
-    --curva-da-entrada-lateral: cubic-bezier(0.45, 0, 0.15, 1);
+    --curva-da-entrada-lateral: cubic-bezier(0.33, 0, 0.2, 1);
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;
