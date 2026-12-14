@@ -18,11 +18,11 @@ declare global {
 }
 
 /**
- * A peça dispara quando passa de uma linha a 25% da altura da tela, contando
+ * A peça dispara quando passa de uma linha a 20% da altura da tela, contando
  * de baixo: assim ela anima mais à vista, e não rente à borda de baixo. Na
  * abertura no topo, o que já está na primeira tela entra sem esperar a linha.
  */
-const linhaDeDisparo = "0px 0px -25% 0px"
+const linhaDeDisparo = "0px 0px -20% 0px"
 
 /**
  * Folga para considerar que a rolagem chegou ao fim da página, que cobre os
