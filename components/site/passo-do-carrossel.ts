@@ -9,12 +9,10 @@ const pausaNoCentro = 4000
 const duracaoDaTroca = 800
 
 /**
- * O carrossel só gira no desktop (≥ breakpoint `janelas`, os 761px de
- * `--breakpoint-janelas` em app/globals.css) e sem movimento reduzido. Fora
- * disso o passo fica parado.
+ * O carrossel gira no desktop e no mobile (lá como crossfade), só sem
+ * movimento reduzido. Com ele o passo fica parado.
  */
-const midiaDoCarrossel =
-  "(min-width: 761px) and (prefers-reduced-motion: no-preference)"
+const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
 
 /**
  * Passo atual do carrossel do mockup do hero. Começa em 0, avança 4s depois

@@ -13,9 +13,10 @@ import { type PosicaoDoPrint, rotacaoDosPrints } from "./rotacao-dos-prints"
 
 /**
  * Três janelas de navegador com os Prints do hero, que se revezam no centro
- * em carrossel no desktop. A central tem cadeado e o domínio do print na
- * barra; as laterais ficam esmaecidas e rotacionadas e somem abaixo de 760px.
- * A ordem inicial dos prints está em `ConfiguracaoDoSite`.
+ * em carrossel. A central tem cadeado e o domínio do print na barra; no
+ * desktop as laterais ficam esmaecidas e rotacionadas. Abaixo de 760px as
+ * três ficam empilhadas no mesmo lugar e só a central aparece, então a troca
+ * vira um crossfade. A ordem inicial dos prints está em `ConfiguracaoDoSite`.
  */
 export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   const mockup = useRef<HTMLDivElement>(null)
@@ -23,7 +24,7 @@ export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   const { posicoes, voltandoComFade } = rotacaoDosPrints(passo)
 
   return (
-    <div ref={mockup} className="relative mx-auto mt-18 max-w-[1240px] janelas:h-[540px]">
+    <div ref={mockup} className="relative mx-auto mt-18 grid max-w-[1240px] janelas:block janelas:h-[540px]">
       {prints.map((print, indice) => (
         <Janela
           key={indice}
@@ -34,8 +35,12 @@ export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
         />
       ))}
 
-      {/* Depois das janelas: acima das laterais (z-1) e abaixo da central (z-2). */}
-      <Brilho className="top-10 z-1 h-[520px] w-[800px] [--fim:75%]" />
+      {/*
+        Depois das janelas: no desktop, acima das laterais (z-1) e abaixo da
+        central (z-2). No mobile fica abaixo de todas, para a janela que sai no
+        crossfade, ainda opaca sob a que entra, não aparecer com o Brilho por cima.
+      */}
+      <Brilho className="top-10 z-0 h-[520px] w-[800px] [--fim:75%] janelas:z-1" />
 
       {/*
         Degradê que dissolve a base das janelas no fundo do hero. Desce 160px
@@ -56,41 +61,62 @@ export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   )
 }
 
-/** O que as duas janelas laterais têm em comum; muda só o lado. */
+/**
+ * Aparência da janela central, que no mobile vale para as três: lá elas só
+ * diferem na opacidade.
+ */
+const estiloCentral = {
+  moldura:
+    "rounded-xl border-janela-borda-destaque shadow-[0_40px_120px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.02)]",
+  barra: "h-[38px] px-4",
+  ponto: "size-2.5",
+}
+
+/**
+ * O que as duas janelas laterais têm em comum; muda só o lado. Todo o visual
+ * lateral é só do desktop (`janelas:`). No mobile a lateral fica invisível
+ * atrás da central.
+ */
 const estiloLateral = {
   janela:
-    "z-1 max-janelas:hidden janelas:top-18 janelas:w-[min(46%,560px)] brightness-55",
-  moldura: "rounded-[10px] border-border shadow-[0_30px_80px_rgb(0_0_0/0.6)]",
-  barra: "h-[34px] px-3.5",
-  ponto: "size-[9px]",
+    "z-1 max-janelas:opacity-0 janelas:top-18 janelas:w-[min(46%,560px)] janelas:brightness-55",
+  moldura: cn(
+    estiloCentral.moldura,
+    "janelas:rounded-[10px] janelas:border-border janelas:shadow-[0_30px_80px_rgb(0_0_0/0.6)]"
+  ),
+  barra: cn(estiloCentral.barra, "janelas:h-[34px] janelas:px-3.5"),
+  ponto: cn(estiloCentral.ponto, "janelas:size-[9px]"),
 }
 
 /**
  * Estilo de cada posição. No desktop todas as janelas são absolutas e só
  * usam `left`, `top`, `width`, `rotate` e `filter`, para a troca
- * interpolar entre os estilos. No mobile só a central aparece, no fluxo.
+ * interpolar entre os estilos. No mobile as três ocupam a mesma célula do
+ * grid, sem `left`, `top` nem `width` (ficam `auto`), e só a central é opaca.
+ * Como nada disso interpola a partir de `auto`, cruzar o breakpoint ao
+ * redimensionar não faz as janelas deslizarem.
  */
 const estilosDaJanela = {
   centro: {
+    ...estiloCentral,
     janela:
-      "z-2 w-full janelas:top-0 janelas:left-[calc(50%-min(760px,100%)/2)] janelas:w-[min(760px,100%)] rotate-0 brightness-100",
-    moldura:
-      "rounded-xl border-janela-borda-destaque shadow-[0_40px_120px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.02)]",
-    barra: "h-[38px] px-4",
-    ponto: "size-2.5",
+      "z-2 janelas:top-0 janelas:left-[calc(50%-min(760px,100%)/2)] janelas:w-[min(760px,100%)] janelas:rotate-0 janelas:brightness-100",
   },
   esquerda: {
     ...estiloLateral,
     janela: cn(
       estiloLateral.janela,
-      "janelas:left-0 origin-right -rotate-[1.5deg]"
+      // No crossfade, a que sai fica opaca sob a que entra e só some no fim,
+      // para o fundo não aparecer no meio da troca.
+      "max-janelas:[transition-delay:var(--duracao-da-troca)]",
+      "janelas:left-0 janelas:origin-right janelas:-rotate-[1.5deg]"
     ),
   },
   direita: {
     ...estiloLateral,
     janela: cn(
       estiloLateral.janela,
-      "janelas:left-[calc(100%-min(46%,560px))] origin-left rotate-[1.5deg]"
+      "janelas:left-[calc(100%-min(46%,560px))] janelas:origin-left janelas:rotate-[1.5deg]"
     ),
   },
 } satisfies Record<PosicaoDoPrint, Record<string, string>>
@@ -116,8 +142,9 @@ function Janela({
   return (
     <div
       className={cn(
-        "relative janelas:absolute",
-        "transition-[left,top,width,rotate,filter,transform-origin]",
+        "relative [grid-area:1/1] janelas:absolute",
+        // No mobile só a opacidade anima (o crossfade); no desktop, o resto.
+        "transition-opacity janelas:transition-[left,top,width,rotate,filter,transform-origin]",
         // A que volta some à esquerda e, no meio da troca (já invisível), salta
         // para a direita, em vez de deslizar por trás da central. Sem
         // `delay-*`: o tw-animate-css faz ele atrasar também o fade. O salto
