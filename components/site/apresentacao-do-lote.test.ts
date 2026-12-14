@@ -5,12 +5,13 @@ import { type Abertura, apresentarLote } from "./apresentacao-do-lote"
 const entrandoPelaRolagem = { aVistaNoCarregamento: false }
 const aVistaNoCarregamento = { aVistaNoCarregamento: true }
 
-/** No topo, com a sequência do hero terminando em 970ms. */
-function abertaNoTopoHa(msDesdeAAbertura: number): Abertura {
+const fimDaSequenciaDoHeroEmMs = 970
+
+function abertaNoTopoHa(tempoDesdeAAberturaEmMs: number): Abertura {
   return {
     carregamento: "topo",
-    msDesdeAAbertura,
-    fimDaSequenciaDoHeroEmMs: 970,
+    tempoDesdeAAberturaEmMs,
+    fimDaSequenciaDoHeroEmMs,
   }
 }
 

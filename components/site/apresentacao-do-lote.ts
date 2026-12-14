@@ -1,18 +1,16 @@
 /**
  * Como a página inicial foi aberta. No topo (abertura normal), com o tempo
- * desde a abertura da página e o fim da sequência de texto do hero, que as
- * peças à vista no carregamento esperam. Já rolada: recarga no meio, âncora,
+ * desde que a sequência de texto do hero começou e o fim dela, que as peças à
+ * vista no carregamento esperam. Já rolada: recarga no meio, âncora,
  * volta com restauração de scroll.
  */
 export type Abertura =
   | {
       carregamento: "topo"
-      msDesdeAAbertura: number
+      tempoDesdeAAberturaEmMs: number
       fimDaSequenciaDoHeroEmMs: number
     }
   | { carregamento: "rolado" }
-
-export type Carregamento = Abertura["carregamento"]
 
 /** Uma peça de um lote, isto é, das que o observer entregou juntas. */
 export type PecaDoLote = {
@@ -52,7 +50,7 @@ export function apresentarLote(
       abertura.carregamento === "topo" && peca.aVistaNoCarregamento
         ? Math.max(
             0,
-            abertura.fimDaSequenciaDoHeroEmMs - abertura.msDesdeAAbertura
+            abertura.fimDaSequenciaDoHeroEmMs - abertura.tempoDesdeAAberturaEmMs
           )
         : 0
     return {

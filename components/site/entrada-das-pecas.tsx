@@ -2,11 +2,7 @@
 
 import { useLayoutEffect } from "react"
 
-import {
-  type Abertura,
-  apresentarLote,
-  type Carregamento,
-} from "./apresentacao-do-lote"
+import { type Abertura, apresentarLote } from "./apresentacao-do-lote"
 import {
   atributoDaEntrada,
   atributoDaPeca,
@@ -44,6 +40,9 @@ const assentamentoEmMs = 150
  */
 const variavelDoFimDaSequenciaDoHero = "--fim-da-sequencia-do-hero"
 
+/** Keyframes da sequência de texto do hero (`--animate-entrada-do-hero`). */
+const animacaoDoTextoDoHero = "entrada-do-texto-do-hero"
+
 /**
  * Faz as peças da página inicial (os elementos com `{...peca}`) aparecerem
  * conforme a rolagem, cada uma uma vez só. Um único `IntersectionObserver`
@@ -65,24 +64,21 @@ export function EntradaDasPecas() {
     // abertura do documento): sem âncora, o Next leva ao topo. A rolagem dele
     // roda depois deste efeito, então o `scrollY` daqui ainda pode ser o da
     // página anterior e não serve para decidir.
-    const carregamento: Carregamento =
+    const carregamento: Abertura["carregamento"] =
       marca === "ativa" || (marca === null && !location.hash)
         ? "topo"
         : "rolado"
     if (carregamento === "topo") html.setAttribute(atributoDaEntrada, "ativa")
 
-    // O hero começa a entrar na abertura do documento, que é a origem de
-    // `performance.now()`: se o JS chega tarde, a espera já correu. Numa
-    // navegação no cliente, o hero acaba de montar e entra agora.
-    const inicioDoHero = marca === "ativa" ? 0 : performance.now()
-    const fimDaSequenciaDoHeroEmMs = emMs(
+    const inicioDoHero = inicioDaSequenciaDoHero()
+    const fimDaSequenciaDoHeroEmMs = msDoTempoDoCss(
       getComputedStyle(html).getPropertyValue(variavelDoFimDaSequenciaDoHero)
     )
     const abertura = (): Abertura =>
       carregamento === "topo"
         ? {
             carregamento,
-            msDesdeAAbertura: performance.now() - inicioDoHero,
+            tempoDesdeAAberturaEmMs: performance.now() - inicioDoHero,
             fimDaSequenciaDoHeroEmMs,
           }
         : { carregamento }
@@ -122,9 +118,9 @@ export function EntradaDasPecas() {
     if (carregamento === "topo") {
       // Aberta no topo: o que já está na primeira tela entra junto, em
       // cascata, sem esperar a linha de disparo, para não deixar buraco, e
-      // na fila depois da sequência de texto do hero. Um
-      // observer de uma passada só mede isso: a primeira resposta dele já
-      // vem com a rolagem real, mesmo numa navegação no cliente, em que o
+      // na fila depois da sequência de texto do hero. Um observer de uma
+      // passada só mede isso: a primeira resposta dele já vem com a rolagem
+      // real, mesmo numa navegação no cliente, em que o
       // Next só leva ao topo depois deste efeito.
       const primeiraTela = new IntersectionObserver((entradas) => {
         primeiraTela.disconnect()
@@ -238,11 +234,33 @@ function quandoARolagemAssentar(callback: () => void) {
 }
 
 /**
+ * Quando a sequência de texto do hero começou, na escala de
+ * `performance.now()`. A entrada é de CSS e começa na primeira pintura, não
+ * na hidratação: se o JS chega tarde, a espera já correu. Pendente (o hero
+ * acabou de montar, numa navegação no cliente), começa agora. Sem animação
+ * (ela já terminou e saiu da lista), conta da abertura do documento, e a
+ * espera já passou.
+ */
+function inicioDaSequenciaDoHero() {
+  const inicios = document
+    .getAnimations()
+    .filter(
+      (animacao) =>
+        animacao instanceof CSSAnimation &&
+        animacao.animationName === animacaoDoTextoDoHero
+    )
+    .map((animacao) => animacao.startTime)
+  if (inicios.length === 0) return 0
+  if (inicios.some((inicio) => inicio === null)) return performance.now()
+  return Math.min(...inicios.map(Number))
+}
+
+/**
  * Converte um `<time>` computado (`0.97s` ou `970ms`) em milissegundos. Sem
  * `@property` no navegador, o valor vem como o texto do `calc(...)`: aí não
  * há espera, e as peças só não entram na fila do hero.
  */
-function emMs(tempo: string) {
+function msDoTempoDoCss(tempo: string) {
   const [, numero, unidade] = tempo.trim().match(/^(-?[\d.]+)(ms|s)$/) ?? []
   if (numero === undefined) return 0
   return Number(numero) * (unidade === "s" ? 1000 : 1)
