@@ -4,10 +4,13 @@ import { cn } from "@/lib/utils"
 
 import { CabecalhoDaSecao } from "./cabecalho-da-secao"
 import { CardDoProjeto, CardDoProjetoEmDestaque } from "./card-do-projeto"
+import { peca } from "./marca-da-entrada"
 
 /**
  * Seção "02 — Projetos". Com menos de 3 Projetos, mostra todos em 2 colunas;
  * com 3 ou mais, o Projeto em destaque no topo e os demais em grade embaixo.
+ * Cada card é uma peça da entrada, inteira, na ordem do documento: o Projeto
+ * em destaque antes dos demais.
  */
 export function Projetos() {
   const exibicao = organizarProjetos(projetos)
@@ -30,7 +33,9 @@ export function Projetos() {
           <Grade projetos={exibicao.projetos} className="gap-8" />
         ) : (
           <>
-            <CardDoProjetoEmDestaque projeto={exibicao.destaque} />
+            <div {...peca}>
+              <CardDoProjetoEmDestaque projeto={exibicao.destaque} />
+            </div>
             <Grade projetos={exibicao.demais} className="gap-x-8 gap-y-14" />
           </>
         )}
@@ -58,7 +63,7 @@ function Grade({
       )}
     >
       {projetos.map((projeto) => (
-        <li key={projeto.slug}>
+        <li key={projeto.slug} {...peca}>
           <CardDoProjeto projeto={projeto} />
         </li>
       ))}
