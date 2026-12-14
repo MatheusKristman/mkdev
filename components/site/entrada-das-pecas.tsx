@@ -23,6 +23,12 @@ declare global {
  */
 const linhaDeDisparo = "0px 0px -25% 0px"
 
+/**
+ * Folga para considerar que a rolagem chegou ao fim da página, que cobre os
+ * arredondamentos de zoom fracionário e da barra dinâmica do celular.
+ */
+const folgaDoFimDaPaginaEmPx = 4
+
 /** Tempo sem rolagem para considerar que a página assentou. */
 const assentamentoEmMs = 150
 
@@ -53,6 +59,10 @@ export function EntradaDasPecas() {
         : "rolado"
     if (carregamento === "topo") html.setAttribute(atributoDaEntrada, "ativa")
 
+    const disparar = (lote: HTMLElement[]) => {
+      apresentar(lote, carregamento, { aVistaNoCarregamento: false })
+      for (const elemento of lote) observador.unobserve(elemento)
+    }
     const observador = new IntersectionObserver(
       (entradas) => {
         disparar(
@@ -60,21 +70,21 @@ export function EntradaDasPecas() {
             .filter((entrada) => entrada.isIntersecting)
             .map((entrada) => entrada.target as HTMLElement)
             // Pode já ter disparado pelo fim da página.
-            .filter((elemento) => !elemento.hasAttribute(atributoDoEstado))
+            .filter(estaPendente)
         )
       },
       { rootMargin: linhaDeDisparo }
     )
-    const disparar = (lote: HTMLElement[]) => {
-      apresentar(lote, carregamento, { aVistaNoCarregamento: false })
-      for (const elemento of lote) observador.unobserve(elemento)
-    }
     // As últimas peças da página podem nunca chegar à linha de disparo numa
     // tela alta, porque a página acaba antes. No fim da rolagem, o que ainda
     // falta e está à vista entra de uma vez, em cascata.
     const noFimDaPagina = () => {
-      if (window.innerHeight + window.scrollY < html.scrollHeight - 1) return
-      disparar(pecasPendentes().filter(estaAVista))
+      const fim = html.scrollHeight - folgaDoFimDaPaginaEmPx
+      if (window.innerHeight + window.scrollY < fim) return
+      disparar(pecasPendentes().filter(estaAVistaOuAcima))
+      if (pecasPendentes().length === 0) {
+        window.removeEventListener("scroll", noFimDaPagina)
+      }
     }
     const observarPendentes = () => {
       for (const elemento of pecasPendentes()) observador.observe(elemento)
@@ -91,7 +101,7 @@ export function EntradaDasPecas() {
       // esconde o resto, que está fora da tela, até ele entrar.
       cancelarEspera = quandoARolagemAssentar(() => {
         apresentar(
-          pecasPendentes().filter(estaAVista),
+          pecasPendentes().filter(estaAVistaOuAcima),
           carregamento,
           { aVistaNoCarregamento: true }
         )
@@ -114,8 +124,13 @@ export function EntradaDasPecas() {
 }
 
 /** A peça está à vista ou acima da tela. */
-function estaAVista(elemento: HTMLElement) {
+function estaAVistaOuAcima(elemento: HTMLElement) {
   return elemento.getBoundingClientRect().top < window.innerHeight
+}
+
+/** A peça ainda não apareceu: nem entrou, nem foi mostrada pronta. */
+function estaPendente(elemento: HTMLElement) {
+  return !elemento.hasAttribute(atributoDoEstado)
 }
 
 function pecasPendentes() {
