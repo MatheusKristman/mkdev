@@ -7,6 +7,16 @@
 @theme inline {
     /* Abaixo de 760px as janelas laterais do mockup do hero somem. */
     --breakpoint-janelas: 761px;
+    /*
+     * Troca de lado da janela do carrossel do hero que sai da esquerda: some
+     * ali, salta para a direita no meio da troca (800ms) e reaparece.
+     */
+    --animate-volta-com-fade: volta-com-fade 800ms ease-in-out;
+    @keyframes volta-com-fade {
+      50% {
+        opacity: 0;
+      }
+    }
     --font-heading: var(--font-sans);
     --font-sans: var(--font-inter-tight), system-ui, sans-serif;
     --font-serif: var(--font-instrument-serif), Georgia, serif;
