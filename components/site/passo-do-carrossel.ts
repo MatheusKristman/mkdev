@@ -9,6 +9,13 @@ const pausaNoCentro = 4000
 const duracaoDaTroca = 800
 
 /**
+ * Prefixo dos keyframes de entrada do mockup (`entrada-da-*` em
+ * app/globals.css). Só esses são esperados: outra animação no mockup, se for
+ * infinita, nunca terminaria e travaria o carrossel.
+ */
+const prefixoDaEntrada = "entrada-"
+
+/**
  * O carrossel gira no desktop e no mobile (lá como crossfade), só sem
  * movimento reduzido. Com movimento reduzido o passo fica parado.
  */
@@ -21,9 +28,9 @@ const midiaDoCarrossel = "(prefers-reduced-motion: no-preference)"
  * retoma com o tempo que faltava.
  *
  * A entrada é de CSS e começa na primeira pintura, antes deste efeito rodar,
- * então em vez de repetir a duração dela aqui o hook espera as animações que
- * estão rodando em `alvo` ao montar. Se a hidratação chega depois do fim da
- * entrada, não há o que esperar e os 4s contam da montagem.
+ * então em vez de repetir a duração dela aqui o hook espera as animações de
+ * entrada que estão rodando em `alvo` ao montar. Se a hidratação chega depois
+ * do fim da entrada, não há o que esperar e os 4s contam da montagem.
  */
 export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
   const [passo, setPasso] = useState(0)
@@ -76,9 +83,14 @@ export function usePassoDoCarrossel(alvo: RefObject<HTMLElement | null>) {
 
     // `allSettled`: uma animação cancelada (a mídia mudou no meio) também
     // libera o carrossel.
-    Promise.allSettled(
-      elemento.getAnimations({ subtree: true }).map((animacao) => animacao.finished)
-    ).then(() => {
+    const entrada = elemento
+      .getAnimations({ subtree: true })
+      .filter(
+        (animacao) =>
+          animacao instanceof CSSAnimation &&
+          animacao.animationName.startsWith(prefixoDaEntrada)
+      )
+    Promise.allSettled(entrada.map((animacao) => animacao.finished)).then(() => {
       if (desmontado) return
       entradaTerminou = true
       atualizar()
