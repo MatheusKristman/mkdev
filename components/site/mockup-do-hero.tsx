@@ -56,9 +56,18 @@ export function MockupDoHero({ prints }: ConfiguracaoDoSite["hero"]) {
   )
 }
 
+/** O que as duas janelas laterais têm em comum; muda só o lado. */
+const estiloLateral = {
+  janela:
+    "z-1 max-janelas:hidden janelas:top-18 janelas:w-[min(46%,560px)] brightness-55",
+  moldura: "rounded-[10px] border-border shadow-[0_30px_80px_rgb(0_0_0/0.6)]",
+  barra: "h-[34px] px-3.5",
+  ponto: "size-[9px]",
+}
+
 /**
  * Estilo de cada posição. No desktop todas as janelas são absolutas e só
- * usam `left`, `top`, `width`, `rotate` e `filter`, para a troca (800ms)
+ * usam `left`, `top`, `width`, `rotate` e `filter`, para a troca
  * interpolar entre os estilos. No mobile só a central aparece, no fluxo.
  */
 const estilosDaJanela = {
@@ -71,23 +80,24 @@ const estilosDaJanela = {
     ponto: "size-2.5",
   },
   esquerda: {
-    janela:
-      "z-1 max-janelas:hidden janelas:top-18 janelas:left-0 janelas:w-[min(46%,560px)] origin-right -rotate-[1.5deg] brightness-55",
-    moldura: "rounded-[10px] border-border shadow-[0_30px_80px_rgb(0_0_0/0.6)]",
-    barra: "h-[34px] px-3.5",
-    ponto: "size-[9px]",
+    ...estiloLateral,
+    janela: cn(
+      estiloLateral.janela,
+      "janelas:left-0 origin-right -rotate-[1.5deg]"
+    ),
   },
   direita: {
-    janela:
-      "z-1 max-janelas:hidden janelas:top-18 janelas:left-[calc(100%-min(46%,560px))] janelas:w-[min(46%,560px)] origin-left rotate-[1.5deg] brightness-55",
-    moldura: "rounded-[10px] border-border shadow-[0_30px_80px_rgb(0_0_0/0.6)]",
-    barra: "h-[34px] px-3.5",
-    ponto: "size-[9px]",
+    ...estiloLateral,
+    janela: cn(
+      estiloLateral.janela,
+      "janelas:left-[calc(100%-min(46%,560px))] origin-left rotate-[1.5deg]"
+    ),
   },
-} as const satisfies Record<PosicaoDoPrint, Record<string, string>>
+} satisfies Record<PosicaoDoPrint, Record<string, string>>
 
-/** Casa com `duracaoDaTroca` em `passo-do-carrossel.ts`. */
-const troca = "duration-800 ease-in-out motion-reduce:transition-none"
+/** `--duracao-da-troca` (globals.css) casa com `duracaoDaTroca` em `passo-do-carrossel.ts`. */
+const troca =
+  "duration-(--duracao-da-troca) ease-in-out motion-reduce:transition-none"
 
 function Janela({
   print,
@@ -110,9 +120,10 @@ function Janela({
         "transition-[left,top,width,rotate,filter,transform-origin]",
         // A que volta some à esquerda e, no meio da troca (já invisível), salta
         // para a direita, em vez de deslizar por trás da central. Sem
-        // `delay-400`: o tw-animate-css faz ele atrasar também o fade.
+        // `delay-*`: o tw-animate-css faz ele atrasar também o fade. O salto
+        // cai no meio da troca, no pico do `volta-com-fade` (globals.css).
         voltandoComFade
-          ? "animate-volta-com-fade duration-0 [transition-delay:400ms] motion-reduce:transition-none motion-reduce:animate-none"
+          ? "animate-volta-com-fade duration-0 [transition-delay:calc(var(--duracao-da-troca)/2)] motion-reduce:transition-none motion-reduce:animate-none"
           : troca,
         estilo.janela
       )}

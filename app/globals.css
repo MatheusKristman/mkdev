@@ -9,9 +9,9 @@
     --breakpoint-janelas: 761px;
     /*
      * Troca de lado da janela do carrossel do hero que sai da esquerda: some
-     * ali, salta para a direita no meio da troca (800ms) e reaparece.
+     * ali, salta para a direita no meio da troca (no pico, em 50%) e reaparece.
      */
-    --animate-volta-com-fade: volta-com-fade 800ms ease-in-out;
+    --animate-volta-com-fade: volta-com-fade var(--duracao-da-troca) ease-in-out;
     @keyframes volta-com-fade {
       50% {
         opacity: 0;
@@ -90,6 +90,11 @@
  * Noir #0A0B0D · Grafite #15171C · Névoa #A8AFBA · Luz #EDEEF0 · Feixe #5B8CFF
  */
 :root {
+    /*
+     * Duração da troca do carrossel do mockup do hero. Casa com
+     * `duracaoDaTroca` em components/site/passo-do-carrossel.ts.
+     */
+    --duracao-da-troca: 800ms;
     /* Paleta da marca */
     --noir: #0a0b0d;
     --grafite: #15171c;

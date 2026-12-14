@@ -5,12 +5,13 @@ import { type RefObject, useEffect, useState } from "react"
 /** Quanto cada Print do hero fica parado no centro. */
 const pausaNoCentro = 4000
 
-/** Duração da troca; casa com o `duration-800` das janelas do mockup. */
+/** Duração da troca; casa com `--duracao-da-troca` em app/globals.css. */
 const duracaoDaTroca = 800
 
 /**
- * O carrossel só gira no desktop (≥ breakpoint `janelas`) e sem movimento
- * reduzido. Abaixo disso o passo fica parado.
+ * O carrossel só gira no desktop (≥ breakpoint `janelas`, os 761px de
+ * `--breakpoint-janelas` em app/globals.css) e sem movimento reduzido. Fora
+ * disso o passo fica parado.
  */
 const midiaDoCarrossel =
   "(min-width: 761px) and (prefers-reduced-motion: no-preference)"
