@@ -2,7 +2,11 @@
 
 import { useLayoutEffect } from "react"
 
-import { apresentarLote, type Carregamento } from "./apresentacao-do-lote"
+import {
+  type Abertura,
+  apresentarLote,
+  type Carregamento,
+} from "./apresentacao-do-lote"
 import {
   atributoDaEntrada,
   atributoDaPeca,
@@ -34,6 +38,13 @@ const folgaDoFimDaPaginaEmPx = 4
 const assentamentoEmMs = 150
 
 /**
+ * Fim da sequência de texto do hero, no tema. É registrada com `@property`
+ * como `<time>`, para o valor computado sair resolvido, e não como o texto
+ * do `calc(...)`.
+ */
+const variavelDoFimDaSequenciaDoHero = "--fim-da-sequencia-do-hero"
+
+/**
  * Faz as peças da página inicial (os elementos com `{...peca}`) aparecerem
  * conforme a rolagem, cada uma uma vez só. Um único `IntersectionObserver`
  * entrega as peças em lotes; `apresentarLote` decide como cada uma aparece.
@@ -60,8 +71,27 @@ export function EntradaDasPecas() {
         : "rolado"
     if (carregamento === "topo") html.setAttribute(atributoDaEntrada, "ativa")
 
-    const disparar = (lote: HTMLElement[]) => {
-      apresentar(lote, carregamento, { aVistaNoCarregamento: false })
+    // O hero começa a entrar na abertura do documento, que é a origem de
+    // `performance.now()`: se o JS chega tarde, a espera já correu. Numa
+    // navegação no cliente, o hero acaba de montar e entra agora.
+    const inicioDoHero = marca === "ativa" ? 0 : performance.now()
+    const fimDaSequenciaDoHeroEmMs = emMs(
+      getComputedStyle(html).getPropertyValue(variavelDoFimDaSequenciaDoHero)
+    )
+    const abertura = (): Abertura =>
+      carregamento === "topo"
+        ? {
+            carregamento,
+            msDesdeAAbertura: performance.now() - inicioDoHero,
+            fimDaSequenciaDoHeroEmMs,
+          }
+        : { carregamento }
+
+    const disparar = (
+      lote: HTMLElement[],
+      { aVistaNoCarregamento = false } = {}
+    ) => {
+      apresentar(lote, abertura(), { aVistaNoCarregamento })
       for (const elemento of lote) observador.unobserve(elemento)
     }
     const observador = new IntersectionObserver(
@@ -91,13 +121,14 @@ export function EntradaDasPecas() {
     let cancelarEspera = () => {}
     if (carregamento === "topo") {
       // Aberta no topo: o que já está na primeira tela entra junto, em
-      // cascata, sem esperar a linha de disparo, para não deixar buraco. Um
+      // cascata, sem esperar a linha de disparo, para não deixar buraco, e
+      // na fila depois da sequência de texto do hero. Um
       // observer de uma passada só mede isso: a primeira resposta dele já
       // vem com a rolagem real, mesmo numa navegação no cliente, em que o
       // Next só leva ao topo depois deste efeito.
       const primeiraTela = new IntersectionObserver((entradas) => {
         primeiraTela.disconnect()
-        disparar(pecasQueEntraram(entradas))
+        disparar(pecasQueEntraram(entradas), { aVistaNoCarregamento: true })
         observarPendentes()
       })
       for (const elemento of pecasPendentes()) primeiraTela.observe(elemento)
@@ -107,11 +138,9 @@ export function EntradaDasPecas() {
       // ser suave), mostra pronto o que está à vista ou acima e só então
       // esconde o resto, que está fora da tela, até ele entrar.
       cancelarEspera = quandoARolagemAssentar(() => {
-        apresentar(
-          pecasPendentes().filter(estaAVistaOuAcima),
-          carregamento,
-          { aVistaNoCarregamento: true }
-        )
+        apresentar(pecasPendentes().filter(estaAVistaOuAcima), abertura(), {
+          aVistaNoCarregamento: true,
+        })
         html.setAttribute(atributoDaEntrada, "ativa")
         observarPendentes()
       })
@@ -160,17 +189,21 @@ function pecasPendentes() {
  */
 function apresentar(
   lote: HTMLElement[],
-  carregamento: Carregamento,
+  abertura: Abertura,
   { aVistaNoCarregamento }: { aVistaNoCarregamento: boolean }
 ) {
   const ordenado = [...lote].sort(naOrdemDoDocumento)
   const apresentacoes = apresentarLote(
     ordenado.map(() => ({ aVistaNoCarregamento })),
-    carregamento
+    abertura
   )
   ordenado.forEach((elemento, indice) => {
     const apresentacao = apresentacoes[indice]
     if (apresentacao.tipo === "anima") {
+      elemento.style.setProperty(
+        "--espera-da-entrada",
+        `${apresentacao.esperaEmMs}ms`
+      )
       elemento.style.setProperty(
         "--posicao-na-cascata",
         String(apresentacao.posicaoNaCascata)
@@ -202,6 +235,17 @@ function quandoARolagemAssentar(callback: () => void) {
     window.clearTimeout(timer)
     window.removeEventListener("scroll", adiar)
   }
+}
+
+/**
+ * Converte um `<time>` computado (`0.97s` ou `970ms`) em milissegundos. Sem
+ * `@property` no navegador, o valor vem como o texto do `calc(...)`: aí não
+ * há espera, e as peças só não entram na fila do hero.
+ */
+function emMs(tempo: string) {
+  const [, numero, unidade] = tempo.trim().match(/^(-?[\d.]+)(ms|s)$/) ?? []
+  if (numero === undefined) return 0
+  return Number(numero) * (unidade === "s" ? 1000 : 1)
 }
 
 function naOrdemDoDocumento(a: Node, b: Node) {

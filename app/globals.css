@@ -264,6 +264,17 @@
   }
 }
 /*
+ * Registrada como `<time>` para o `EntradaDasPecas` ler o fim da sequência do
+ * hero já resolvido (com `getComputedStyle`), sem repetir o número no JS: as
+ * peças à vista abaixo do hero na abertura no topo esperam até ele.
+ */
+@property --fim-da-sequencia-do-hero {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
+
+/*
  * Entrada das peças da página inicial (`EntradaDasPecas`). O estado escondido
  * só vale com a marca `data-entrada="ativa"` no <html>, posta pelo JS quando
  * ele vai animar: sem JS, o HTML do servidor mostra tudo. Só `opacity` e
@@ -280,7 +291,8 @@
     transition-duration: var(--duracao-da-entrada-da-peca);
     transition-timing-function: var(--curva-da-entrada-da-peca);
     transition-delay: calc(
-      var(--posicao-na-cascata, 0) * var(--intervalo-da-cascata)
+      var(--espera-da-entrada, 0ms) + var(--posicao-na-cascata, 0) *
+        var(--intervalo-da-cascata)
     );
   }
 }
