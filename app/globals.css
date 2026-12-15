@@ -165,6 +165,16 @@
     --curva-da-entrada-da-peca: cubic-bezier(0.16, 1, 0.3, 1);
     --intervalo-da-cascata: 90ms;
     /*
+     * Linhas das Etapas do Processo, acesas em sequência depois da entrada
+     * das peças: cada linha enche em `--duracao-do-preenchimento-da-etapa`, a
+     * próxima espera `--pausa-entre-etapas` depois do fim dela, e o brilho da
+     * ponta se apaga junto com a cor do número acendendo, em
+     * `--duracao-da-conclusao-da-etapa`.
+     */
+    --duracao-do-preenchimento-da-etapa: 700ms;
+    --pausa-entre-etapas: 250ms;
+    --duracao-da-conclusao-da-etapa: 300ms;
+    /*
      * Sequência do hero ao abrir a página: selo, título, subtítulo e CTA
      * (`--animate-entrada-do-hero`). O mockup começa junto com o CTA, e a
      * sequência de texto termina quando o CTA assenta. As posições 0 a 2 estão
