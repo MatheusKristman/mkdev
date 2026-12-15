@@ -15,7 +15,7 @@ export const preenchimentoDaEtapa = { "data-preenchimento-da-etapa": "" } as con
  * O trilho da ponta brilhante: do tamanho da linha, desliza da esquerda junto
  * com o preenchimento e leva a ponta na borda que avança.
  */
-export const trilhoDaPontaDaEtapa = { "data-trilho-da-ponta": "" } as const
+export const trilhoDaPontaDaEtapa = { "data-trilho-da-ponta-da-etapa": "" } as const
 
 /** A ponta brilhante da linha, que se apaga quando a linha termina. */
 export const pontaDaEtapa = { "data-ponta-da-etapa": "" } as const

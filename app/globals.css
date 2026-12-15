@@ -345,7 +345,7 @@
   }
   html[data-entrada="ativa"]
     [data-etapa]:not([data-linha-estado])
-    [data-trilho-da-ponta] {
+    [data-trilho-da-ponta-da-etapa] {
     translate: -100% 0;
     opacity: 0;
   }
@@ -363,7 +363,7 @@
     transition: scale var(--duracao-do-preenchimento-da-etapa) ease-in-out
       var(--espera-do-preenchimento, 0ms);
   }
-  [data-linha-estado="enche"] [data-trilho-da-ponta] {
+  [data-linha-estado="enche"] [data-trilho-da-ponta-da-etapa] {
     transition:
       translate var(--duracao-do-preenchimento-da-etapa) ease-in-out
         var(--espera-do-preenchimento, 0ms),
