@@ -165,9 +165,9 @@
     --curva-da-entrada-da-peca: cubic-bezier(0.16, 1, 0.3, 1);
     --intervalo-da-cascata: 90ms;
     /*
-     * Tempos da sequência das linhas das Etapas do Processo, que vão acender
-     * uma por vez depois da entrada das peças (por enquanto elas aparecem
-     * sempre no estado final, sem animação): cada linha enche em
+     * Tempos da sequência das linhas das Etapas do Processo, que acendem uma
+     * por vez depois da entrada das peças (`SequenciaDasEtapas`, que lê os
+     * dois primeiros daqui): cada linha enche em
      * `--duracao-do-preenchimento-da-etapa`, a próxima espera
      * `--pausa-entre-etapas` depois do fim dela, e o brilho da ponta se apaga
      * junto com a cor do número acendendo, em
@@ -306,5 +306,48 @@
       var(--espera-da-entrada, 0ms) + var(--posicao-na-cascata, 0) *
         var(--intervalo-da-cascata)
     );
+  }
+}
+
+/*
+ * Registrados como `<time>` para o `SequenciaDasEtapas` ler os tempos da
+ * sequência já resolvidos, sem repeti-los no JS.
+ */
+@property --duracao-do-preenchimento-da-etapa {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
+@property --pausa-entre-etapas {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
+
+/*
+ * Linhas das Etapas do Processo (`SequenciaDasEtapas`). Como as peças, o
+ * estado de espera (linha cinza, número apagado) só vale com a marca
+ * `data-entrada="ativa"`: sem JS ou com movimento reduzido, a linha aparece
+ * toda azul e o número aceso. A linha enche por `scale`, da esquerda, depois
+ * de `--espera-do-preenchimento`; o número acende no mesmo instante, sem
+ * transição (uma transição de 0s com espera só troca a cor no fim dela).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-entrada="ativa"]
+    [data-etapa]:not([data-linha-estado])
+    [data-preenchimento-da-etapa] {
+    scale: 0 1;
+  }
+  html[data-entrada="ativa"]
+    [data-etapa]:not([data-linha-estado])
+    [data-numero-da-etapa] {
+    color: var(--nevoa-escura);
+  }
+  [data-linha-estado="enche"] [data-preenchimento-da-etapa] {
+    transition: scale var(--duracao-do-preenchimento-da-etapa) ease-in-out
+      var(--espera-do-preenchimento, 0ms);
+  }
+  [data-linha-estado="enche"] [data-numero-da-etapa] {
+    transition: color 0s var(--espera-do-preenchimento, 0ms);
   }
 }

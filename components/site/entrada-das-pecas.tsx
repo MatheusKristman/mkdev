@@ -10,6 +10,7 @@ import {
   chaveDoTimerDaEntrada,
   type MarcaDaEntrada,
 } from "./marca-da-entrada"
+import { msDoTempoDoCss } from "./tempo-do-css"
 
 declare global {
   interface Window {
@@ -253,17 +254,6 @@ function inicioDaSequenciaDoHero() {
   if (inicios.length === 0) return 0
   if (inicios.some((inicio) => inicio === null)) return performance.now()
   return Math.min(...inicios.map(Number))
-}
-
-/**
- * Converte um `<time>` computado (`0.97s` ou `970ms`) em milissegundos. Sem
- * `@property` no navegador, o valor vem como o texto do `calc(...)`: aí não
- * há espera, e as peças só não entram na fila do hero.
- */
-function msDoTempoDoCss(tempo: string) {
-  const [, numero, unidade] = tempo.trim().match(/^(-?[\d.]+)(ms|s)$/) ?? []
-  if (numero === undefined) return 0
-  return Number(numero) * (unidade === "s" ? 1000 : 1)
 }
 
 function naOrdemDoDocumento(a: Node, b: Node) {
