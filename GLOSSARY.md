@@ -23,3 +23,7 @@ _Evite_: Projeto do hero, destaque do hero
 **Mensagem**:
 O que o visitante envia pelo formulário de contato (nome, e-mail, WhatsApp opcional, **Serviço** procurado e o texto sobre o projeto), entregue por e-mail ao Matheus.
 _Evite_: Lead, pedido, contato (como nome para esse conteúdo)
+
+**Etapa**:
+Um dos quatro passos de como o Matheus conduz um trabalho, em ordem: Conversa e diagnóstico, Proposta e escopo, Design e desenvolvimento, Entrega e suporte.
+_Evite_: Passo, fase
