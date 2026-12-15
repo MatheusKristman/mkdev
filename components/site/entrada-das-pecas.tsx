@@ -8,6 +8,7 @@ import {
   atributoDaPeca,
   atributoDoEstado,
   chaveDoTimerDaEntrada,
+  type EstadoDaPeca,
   type MarcaDaEntrada,
 } from "./marca-da-entrada"
 import { msDoTempoDoCss } from "./tempo-do-css"
@@ -206,10 +207,9 @@ function apresentar(
         String(apresentacao.posicaoNaCascata)
       )
     }
-    elemento.setAttribute(
-      atributoDoEstado,
+    const estado: EstadoDaPeca =
       apresentacao.tipo === "pronta" ? "pronta" : "entrando"
-    )
+    elemento.setAttribute(atributoDoEstado, estado)
   })
 }
 

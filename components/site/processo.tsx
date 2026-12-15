@@ -3,7 +3,7 @@ import { etapas } from "@/content/processo"
 import { CabecalhoDaSecao } from "./cabecalho-da-secao"
 import { peca } from "./marca-da-entrada"
 import {
-  etapa as marcaDaEtapa,
+  marcaDaEtapa,
   numeroDaEtapa,
   preenchimentoDaEtapa,
 } from "./marca-das-etapas"

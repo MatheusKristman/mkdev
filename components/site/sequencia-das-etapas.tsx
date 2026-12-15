@@ -8,7 +8,11 @@ import {
   type RitmoDasLinhas,
 } from "./linhas-das-etapas"
 import { atributoDaEtapa, atributoDaLinha } from "./marca-das-etapas"
-import { atributoDaPeca, atributoDoEstado } from "./marca-da-entrada"
+import {
+  atributoDaPeca,
+  atributoDoEstado,
+  type EstadoDaPeca,
+} from "./marca-da-entrada"
 import { msDoTempoDoCss } from "./tempo-do-css"
 
 /**
@@ -56,7 +60,7 @@ export function SequenciaDasEtapas() {
     const acompanhar = (indice: number) => {
       const peca = pecas[indice]
       if (!peca || acompanhadas.has(indice)) return
-      const estado = peca.getAttribute(atributoDoEstado)
+      const estado = peca.getAttribute(atributoDoEstado) as EstadoDaPeca | null
       if (estado) acompanhadas.add(indice)
       if (estado === "pronta") {
         entradas[indice] = { estado: "pronta" }
@@ -94,6 +98,7 @@ export function SequenciaDasEtapas() {
  * Quando a entrada da peça termina (fim da transição de fade e subida), na
  * escala de `performance.now()`. Consultar as animações aplica o estado novo,
  * então as transições dele já aparecem; sem nenhuma, a peça já está no lugar.
+ * Uma transição cancelada (nada a cancela hoje) conta como terminada ali.
  */
 async function fimDaEntrada(peca: HTMLElement) {
   const transicoes = peca

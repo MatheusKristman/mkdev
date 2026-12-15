@@ -6,7 +6,7 @@
 
 /** Marca o `<li>` de uma Etapa. */
 export const atributoDaEtapa = "data-etapa"
-export const etapa = { [atributoDaEtapa]: "" } as const
+export const marcaDaEtapa = { [atributoDaEtapa]: "" } as const
 
 /** O preenchimento azul da linha de cima de uma Etapa. */
 export const preenchimentoDaEtapa = { "data-preenchimento-da-etapa": "" } as const

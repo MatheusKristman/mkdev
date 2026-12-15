@@ -17,6 +17,9 @@ export const peca = { [atributoDaPeca]: "" } as const
 /** Estado de uma peça, aplicado pelo componente client. */
 export const atributoDoEstado = "data-peca-estado"
 
+/** `pronta`: apareceu sem animar. `entrando`: anima a entrada. */
+export type EstadoDaPeca = "pronta" | "entrando"
+
 /**
  * Tempo máximo que o conteúdo fica escondido esperando o JS. Se o componente
  * client não assumir até lá (JS falhou ou demorou demais), tudo aparece.

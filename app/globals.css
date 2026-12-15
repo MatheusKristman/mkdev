@@ -169,8 +169,8 @@
      * por vez depois da entrada das peças (`SequenciaDasEtapas`, que lê os
      * dois primeiros daqui): cada linha enche em
      * `--duracao-do-preenchimento-da-etapa`, a próxima espera
-     * `--pausa-entre-etapas` depois do fim dela, e o brilho da ponta se apaga
-     * junto com a cor do número acendendo, em
+     * `--pausa-entre-etapas` depois do fim dela, e (ainda por fazer) o brilho
+     * da ponta vai se apagar junto com a cor do número acendendo, em
      * `--duracao-da-conclusao-da-etapa`.
      */
     --duracao-do-preenchimento-da-etapa: 700ms;
@@ -311,7 +311,8 @@
 
 /*
  * Registrados como `<time>` para o `SequenciaDasEtapas` ler os tempos da
- * sequência já resolvidos, sem repeti-los no JS.
+ * sequência sem repeti-los no JS, já resolvidos mesmo que um dia virem um
+ * `calc(...)`.
  */
 @property --duracao-do-preenchimento-da-etapa {
   syntax: "<time>";
