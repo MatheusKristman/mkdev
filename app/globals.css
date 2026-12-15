@@ -165,10 +165,12 @@
     --curva-da-entrada-da-peca: cubic-bezier(0.16, 1, 0.3, 1);
     --intervalo-da-cascata: 90ms;
     /*
-     * Linhas das Etapas do Processo, acesas em sequência depois da entrada
-     * das peças: cada linha enche em `--duracao-do-preenchimento-da-etapa`, a
-     * próxima espera `--pausa-entre-etapas` depois do fim dela, e o brilho da
-     * ponta se apaga junto com a cor do número acendendo, em
+     * Tempos da sequência das linhas das Etapas do Processo, que vão acender
+     * uma por vez depois da entrada das peças (por enquanto elas aparecem
+     * sempre no estado final, sem animação): cada linha enche em
+     * `--duracao-do-preenchimento-da-etapa`, a próxima espera
+     * `--pausa-entre-etapas` depois do fim dela, e o brilho da ponta se apaga
+     * junto com a cor do número acendendo, em
      * `--duracao-da-conclusao-da-etapa`.
      */
     --duracao-do-preenchimento-da-etapa: 700ms;
