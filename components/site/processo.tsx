@@ -5,14 +5,17 @@ import { peca } from "./marca-da-entrada"
 import {
   marcaDaEtapa,
   numeroDaEtapa,
+  pontaDaEtapa,
   preenchimentoDaEtapa,
+  trilhoDaPontaDaEtapa,
 } from "./marca-das-etapas"
 import { SequenciaDasEtapas } from "./sequencia-das-etapas"
 
 /**
  * Seção "03 — Processo": as 4 Etapas do trabalho, em lista ordenada. Com a
  * entrada das peças ativa, a linha de cima de cada Etapa enche de azul, uma
- * por vez, depois que a peça dela entra (`SequenciaDasEtapas`).
+ * por vez, depois que a peça dela entra, e o número acende quando ela termina
+ * (`SequenciaDasEtapas`).
  */
 export function Processo() {
   return (
@@ -35,13 +38,25 @@ export function Processo() {
               {/*
                 * A linha de cima fica parada no `<li>`, fora da peça: o fundo
                 * `linha-etapa` e, por cima, o preenchimento em `feixe`, que
-                * enche da esquerda. O estado final, toda azul, é o padrão.
+                * enche da esquerda, com a ponta brilhante na borda que
+                * avança. O estado final, toda azul e sem brilho, é o padrão.
+                * O corte na horizontal esconde a ponta fora da linha sem
+                * cortar o brilho dela em cima e embaixo.
                 */}
-              <span aria-hidden="true" className="block h-px bg-linha-etapa">
+              <span
+                aria-hidden="true"
+                className="relative block h-px overflow-x-clip bg-linha-etapa"
+              >
                 <span
                   {...preenchimentoDaEtapa}
                   className="block h-full origin-left bg-feixe"
                 />
+                <span {...trilhoDaPontaDaEtapa} className="absolute inset-0">
+                  <span
+                    {...pontaDaEtapa}
+                    className="absolute top-0 right-0 h-full w-12 bg-feixe opacity-0 shadow-[0_0_10px_var(--feixe)]"
+                  />
+                </span>
               </span>
               <div {...peca} className="flex flex-col gap-3.5 pt-6">
                 <span

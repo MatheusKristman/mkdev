@@ -169,8 +169,8 @@
      * por vez depois da entrada das peças (`SequenciaDasEtapas`, que lê os
      * dois primeiros daqui): cada linha enche em
      * `--duracao-do-preenchimento-da-etapa`, a próxima espera
-     * `--pausa-entre-etapas` depois do fim dela, e (ainda por fazer) o brilho
-     * da ponta vai se apagar junto com a cor do número acendendo, em
+     * `--pausa-entre-etapas` depois do fim dela, e, no fim de cada linha, o
+     * brilho da ponta se apaga junto com a cor do número acendendo, em
      * `--duracao-da-conclusao-da-etapa`.
      */
     --duracao-do-preenchimento-da-etapa: 700ms;
@@ -329,15 +329,30 @@
  * Linhas das Etapas do Processo (`SequenciaDasEtapas`). Como as peças, o
  * estado de espera (linha cinza, número apagado) só vale com a marca
  * `data-entrada="ativa"`: sem JS ou com movimento reduzido, a linha aparece
- * toda azul e o número aceso. A linha enche por `scale`, da esquerda, depois
- * de `--espera-do-preenchimento`; o número acende no mesmo instante, sem
- * transição (uma transição de 0s com espera só troca a cor no fim dela).
+ * toda azul, o número aceso e nada brilha. A linha enche por `scale`, da
+ * esquerda, depois de `--espera-do-preenchimento`. O trilho da ponta desliza
+ * por `translate` com a mesma duração e curva, então a ponta, na borda
+ * direita dele, acompanha a borda do preenchimento. O trilho aparece quando a
+ * linha começa (transição de 0s com espera: só troca no fim dela); a ponta se
+ * apaga quando a linha termina, enquanto o número acende, em
+ * `--duracao-da-conclusao-da-etapa`.
  */
 @media (prefers-reduced-motion: no-preference) {
   html[data-entrada="ativa"]
     [data-etapa]:not([data-linha-estado])
     [data-preenchimento-da-etapa] {
     scale: 0 1;
+  }
+  html[data-entrada="ativa"]
+    [data-etapa]:not([data-linha-estado])
+    [data-trilho-da-ponta] {
+    translate: -100% 0;
+    opacity: 0;
+  }
+  html[data-entrada="ativa"]
+    [data-etapa]:not([data-linha-estado])
+    [data-ponta-da-etapa] {
+    opacity: 1;
   }
   html[data-entrada="ativa"]
     [data-etapa]:not([data-linha-estado])
@@ -348,7 +363,25 @@
     transition: scale var(--duracao-do-preenchimento-da-etapa) ease-in-out
       var(--espera-do-preenchimento, 0ms);
   }
+  [data-linha-estado="enche"] [data-trilho-da-ponta] {
+    transition:
+      translate var(--duracao-do-preenchimento-da-etapa) ease-in-out
+        var(--espera-do-preenchimento, 0ms),
+      opacity 0s var(--espera-do-preenchimento, 0ms);
+  }
+  [data-linha-estado="enche"] [data-ponta-da-etapa],
   [data-linha-estado="enche"] [data-numero-da-etapa] {
-    transition: color 0s var(--espera-do-preenchimento, 0ms);
+    transition-duration: var(--duracao-da-conclusao-da-etapa);
+    transition-timing-function: ease-out;
+    transition-delay: calc(
+      var(--espera-do-preenchimento, 0ms) +
+        var(--duracao-do-preenchimento-da-etapa)
+    );
+  }
+  [data-linha-estado="enche"] [data-ponta-da-etapa] {
+    transition-property: opacity;
+  }
+  [data-linha-estado="enche"] [data-numero-da-etapa] {
+    transition-property: color;
   }
 }
